@@ -1,61 +1,119 @@
-# Webasyst #
+Webasyst Framework
+----------------------
 
-Webasyst is an open-source PHP framework for fast development of web apps with a password-protected user backend and a publicly available website frontend.
-Distributed under the terms of LGPL license.
+Webasyst is a PHP framework for creating web-based apps.
 
-Website: http://www.webasyst.com
+- Homepage:        https://www.webasyst.com/
+- Documentation:   https://developers.webasyst.com/docs/
+- Repository:      https://github.com/webasyst/webasyst-framework
 
-## System Requirements ##
+Webasyst is released under the LGPL license.
+Copyright 2011-2026 Webasyst LLC.
 
-	* Web server
-		* e.g., Apache, nginx, or IIS
+## System requirements
 
-	* PHP 8.2+
+* Web server
+	* e.g., Apache, nginx, or IIS
 
-	* PHP extensions
-        * mbstring
-        * iconv
-        * cURL
-        * GD or Imagick
-        * Zlib
+* PHP 8.2+
 
-	* MySQL 5.7+
+* PHP extensions
+    * mbstring
+    * iconv
+    * cURL
+    * GD or Imagick
+    * Zlib
+
+* MySQL 5.7+
+
+## Installation
+
+Create a database and select an installation method.
+
+### Method 1: Using an auto-download script (recommended)
+
+1. Download the https://www.webasyst.com/webasyst.php file to a website
+directory and open it in a browser.
+
+2. Wait until the installation files are downloaded and follow the web
+installer.
+
+### Method 2: From an archive (classic)
+
+1. Download the installation archive from
+https://www.webasyst.com/download/framework/ and unpack it into a site
+directory on the web server.
+
+2. Open *install.php* in a browser and follow the web installer.
+
+### Method 3: From GitHub
+
+1. Clone the repo, rename example config files, and set permissions:
+
+```
+cd <directory>
+git clone git@github.com:webasyst/webasyst-framework.git
+cd wa-config
+cp apps.php.example apps.php
+cp config.php.example config.php
+cp db.php.example db.php
+cp locale.php.example locale.php
+cp SystemConfig.class.php.example SystemConfig.class.php
+cd ..
+chmod 0775 %PATH%
+```
+
+2. Open *install.php* in a browser and follow the web installer.
+
+### Method 4: Via Composer
+1. Execute a command:
+
+```
+composer create-project webasyst/framework <directory>
+```
+
+2. After the files are downloaded, the console installer starts automatically.
+It asks for the MySQL credentials, the site domain and, optionally, the first
+user’s data, and completes the installation without the use of a browser.
 
 
-## How to install Webasyst framework ##
+-------------------------
+#### How to rerun the installer (non-interactively: for CI/provisioning)
 
-1. Copy the source code to your web server's `%PATH%` directory (e.g., *public_html/webasyst*).
+```
+php <directory>/wa-installer/cli.php
+php <directory>/wa-installer/cli.php --help
+```
 
-	git:
-	```
-	cd %PATH%
-	git clone git@github.com:webasyst/webasyst-framework.git
-	```
+Fully automated example:
 
-	SVN:
-	```
-	cd %PATH%
-	svn checkout http://svn.github.com/webasyst/webasyst-framework.git
-	```
+```
+php wa-installer/cli.php -n \
+    --db-user=root --db-password=secret --db-name=webasyst \
+    --domain=example.com \
+    --login=admin --email=admin@example.com --password=secret
+```
 
-2. Enable the framework installation directory (`%PATH%`) for writing.
-	```
-	cd ..
-	chmod %PATH% 0775
+If `--login`, `--email` and `--password` are not provided, the first user
+is created later when the backend URL is opened in a browser.
 
-	(or 0777 depending on your server configuration)
-	```
 
-3. Create a new MySQL database for Webasyst.
+-------------------------
+#### Console installer options
 
-4. Open the URL of the installation directory in a browser; e.g., *http://localhost/webasyst/*. This will start a web-based installation wizard.
+Run `php wa-installer/cli.php --help` for the full list:
 
-5. Complete all steps of the installation wizard.
-    * On the database setup step, enter the credentials of the MySQL database created for Webasyst.
-    * On the first user setup step, enter any user name, password, and email address for your main Webasyst user (administrator).
-    * Sign into the user backend to complete the installation.
-
-## How to update Webasyst framework ##
-
-1. Update framework files from a repository.
-2. Sign into your Webasyst user backend. This will automatically apply any required meta updates to the new framework version.
+    -n, --non-interactive   do not request anything; required options must
+                            be passed via flags
+    -f, --force             allow installation into a non-empty database
+    --locale=LOCALE         en_US (default) or ru_RU
+    --db-host, --db-port, --db-user, --db-password, --db-name
+    --domain=DOMAIN         site domain for correct routing and backend URL
+    --account-name=NAME     account (company) name
+    --apps=LIST             apps to be enabled upon installation (default:
+                            site,installer,team)
+    --mod-rewrite=1|0       URL rewriting availability (not detectable from
+                            console)
+    --login, --email, --password, --firstname, --lastname
+                            first user’s data; omit to enter them later via
+                            a browser
