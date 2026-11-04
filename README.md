@@ -60,13 +60,13 @@ cp db.php.example db.php
 cp locale.php.example locale.php
 cp SystemConfig.class.php.example SystemConfig.class.php
 cd ..
-chmod 0775 %PATH%
+chmod 0775 <directory>
 ```
 
 2. Open *install.php* in a browser and follow the web installer.
 
 ### Method 4: Via Composer
-1. Execute a command:
+1. Run the following command:
 
 ```
 composer create-project webasyst/framework <directory>
