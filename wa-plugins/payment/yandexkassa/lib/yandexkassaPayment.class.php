@@ -699,7 +699,7 @@ class yandexkassaPayment extends waPayment implements waIPayment, waIPaymentCanc
 
             $app_id = array_unique($app_id);
             $merchant_id = array_unique($merchant_id);
-            $debug = compact('payment', 'search', 'wa_transactions_data');
+            $debug = compact('payment', 'search', 'wa_transactions');
             self::log($this->id, var_export($debug, true));
 
             if ((count($merchant_id) === 1) && (count($app_id) === 1)) {
@@ -749,6 +749,37 @@ class yandexkassaPayment extends waPayment implements waIPayment, waIPaymentCanc
             $transaction = $transaction_data;
             unset($transaction['view_data']);
             $transaction_data = $this->saveTransaction($transaction, waUtils::jsonEncode($payment)) + $transaction_data;
+
+            // Declare payment gateway fee (commission) if the gateway reported the amount
+            // it actually received (income_amount), which differs from the order amount.
+            $fee_amount = 0.0;
+            if (isset($payment['amount']['value']) && isset($payment['income_amount']['value'])) {
+                $fee_amount = round(
+                    (float)$payment['amount']['value'] - (float)$payment['income_amount']['value'],
+                    2
+                );
+            }
+            if ($fee_amount > 0 && !empty($transaction_data['order_id'])) {
+                try {
+                    $this->getAdapter()->declareFees(
+                        $transaction_data['order_id'],
+                        $this,
+                        $fee_amount,
+                        'Комиссия ЮКассы',
+                        true,
+                        false
+                    );
+                } catch (Throwable $e) {
+                    self::log($this->id, [
+                        'Unable to declare fees',
+                        $e->getMessage(),
+                        $e instanceof waException ? $e->getFullTraceAsString() : $e->getTraceAsString(),
+                        'method' => __METHOD__,
+                        $transaction_data['order_id'],
+                    ]);
+                }
+            }
+
             $this->execAppCallback($app_payment_method, $transaction_data);
         }
 
@@ -869,8 +900,9 @@ class yandexkassaPayment extends waPayment implements waIPayment, waIPaymentCanc
                 $fields['order_id'] = filter_var($transaction_data['order_id'], FILTER_SANITIZE_NUMBER_INT);
                 $transaction_model = new waTransactionModel();
                 $transaction = $transaction_model->getByFields($fields);
-                if (isset(end($transaction)['native_id']) && !empty(end($transaction)['native_id'])) {
-                    $native_id = end($transaction)['native_id'];
+                $transaction = end($transaction);
+                if (!empty($transaction['native_id'])) {
+                    $native_id = $transaction['native_id'];
                     $payment = $this->getPaymentInfo($native_id);
                     if ($payment['status'] == 'pending' || $payment['status'] == 'canceled') {
                         $transaction_data['error'] = _w('Вы отказались от совершения платежа. Повторите попытку позднее, пожалуйста.'); // max length 255 characters
@@ -1338,7 +1370,7 @@ class yandexkassaPayment extends waPayment implements waIPayment, waIPaymentCanc
 
                 } else {
                     $data['state'] = self::STATE_CAPTURED;
-                    $data['type'] = true ? self::OPERATION_AUTH_CAPTURE : self::OPERATION_CAPTURE;
+                    $data['type'] = self::OPERATION_AUTH_CAPTURE;
 
                     $payment_method = ifset($transaction_raw_data, 'payment_method', array());
 
