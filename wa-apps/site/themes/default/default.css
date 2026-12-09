@@ -124,7 +124,7 @@
         --input-color:                     light-dark(var(--gray1), var(--gray4));
         --input-placeholder-color:         light-dark(var(--gray), var(--gray));
         --input-bg-color:                  var(--bg_tr_10);
-        --input-disabled-bg-color:         light-dark(var(--gray6), var(--gray6));
+        --input-disabled-bg-color:         light-dark(var(--gray6), var(--gray3));
         --input-disabled-color:            light-dark(var(--gray4), var(--gray4));
         --input-border-color:              var(--bg_tr_25);
         /* Footer colors */
@@ -514,6 +514,7 @@
     .wa-captcha .wa-captcha-refresh { font-size: 0.8em; text-decoration: underline; color: var(--gray3); }
     .wa-captcha .wa-captcha-input { display: inline !important; margin-left: .625rem; }
     .wa-captcha .errormsg { margin-left: .625rem; display: block; }
+    .wa-captcha-section .wa-captcha-code .wa-captcha-refresh-wrapper .wa-captcha-refresh .wa-captcha-refresh-icon { min-width: .875rem; }
     /* Auth adapters */
     .wa-auth-adapters ul { padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
     .wa-auth-adapters ul li { list-style: none; }
@@ -1634,3 +1635,5 @@ html.my .sidebar { display: none; }
 .wa-set-password-form-wrapper [type=submit] { font-size: 18px; font-weight: bold; padding-top: 8px; padding-right: 15px; padding-bottom: 8px; padding-left: 15px; }
 
 .wa-login-submit { color: var(--button-text-color, var(--white)); }
+
+.wa-login-form-wrapper .wa-field.wa-field-remember-me .wa-value label { display: flex; align-items: center; gap: .375rem; }

@@ -56,7 +56,7 @@ paths:
         filtered out of the list.
       externalDocs:
         description: site.domain.getList
-        url: https://developers.webasyst.ru/api/explorer/site/site.domain.getList/
+        url: https://developers.webasyst.com/api/explorer/site/site.domain.getList/
       security:
         - ApiKeyAuth: [ ]
       responses:
@@ -95,7 +95,7 @@ paths:
         (`domain.<domain_id>` right, or be a site admin); otherwise `403 access_denied`.
       externalDocs:
         description: site.page.getInfo
-        url: https://developers.webasyst.ru/api/explorer/site/site.page.getInfo/
+        url: https://developers.webasyst.com/api/explorer/site/site.page.getInfo/
       security:
         - ApiKeyAuth: [ ]
       parameters:
@@ -168,7 +168,7 @@ paths:
         Pass `params=1` to attach a `params` object (key → value) to each page.
       externalDocs:
         description: site.page.getList
-        url: https://developers.webasyst.ru/api/explorer/site/site.page.getList/
+        url: https://developers.webasyst.com/api/explorer/site/site.page.getList/
       security:
         - ApiKeyAuth: [ ]
       parameters:
@@ -284,7 +284,7 @@ paths:
         `site.page.getInfo`).
       externalDocs:
         description: site.page.add
-        url: https://developers.webasyst.ru/api/explorer/site/site.page.add/
+        url: https://developers.webasyst.com/api/explorer/site/site.page.add/
       security:
         - ApiKeyAuth: [ ]
       requestBody:
@@ -414,7 +414,7 @@ paths:
         `site.page.getInfo`).
       externalDocs:
         description: site.page.update
-        url: https://developers.webasyst.ru/api/explorer/site/site.page.update/
+        url: https://developers.webasyst.com/api/explorer/site/site.page.update/
       security:
         - ApiKeyAuth: [ ]
       parameters:

@@ -19,7 +19,7 @@ class siteFilesRenameController extends waJsonController
                         $name_ext = 'php';
                     }
                 }
-                if (in_array($name_ext, array('php', 'phtml', 'htaccess'))) {
+                if (in_array($name_ext, array('php', 'phtml', 'htaccess', 'phar'))) {
                     $this->errors = sprintf(_w("Files with name extension .%s are not allowed to security considerations."), $name_ext);
                     return;
                 }

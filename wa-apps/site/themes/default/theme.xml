@@ -419,7 +419,7 @@
       <name locale="ru_RU">Логотип</name>
     </setting>
     <setting var="logo_width" control_type="image_width" image="logo">
-      <value>100</value>
+      <value></value>
       <name locale="en_US">Logo scale</name>
       <name locale="ru_RU">Размер логотипа</name>
       <description locale="ru_RU"><![CDATA[<div class="js-image-scale-retina hidden custom-mt-4 hint semibold text-orange">При текущем размере изображение может выглядеть размытым на экранах Retina (2×). Рекомендуем <span class="js-image-scale-retina-reduce">уменьшить размер до <span class="js-image-scale-width"></span> px или </span>загрузить изображение шириной не менее <span class="js-image-scale-retina-width"></span> px.</div>]]></description>
