@@ -168,6 +168,19 @@ class waMailMessage extends Swift_Message
         return parent::setBody($body, $contentType, $charset);
     }
 
+    /**
+     * Returns the content type of the message body as set via setBody().
+     *
+     * Unlike getContentType(), this ignores the multipart/* type that Swift
+     * assigns when attachments or alternative parts are added.
+     *
+     * @return string|null
+     */
+    public function getBodyContentType()
+    {
+        return $this->_userContentType ?: $this->getContentType();
+    }
+
     protected function prepareBody($body, $charset = null)
     {
         if (empty($body)) {

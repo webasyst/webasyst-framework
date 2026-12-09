@@ -10,5 +10,6 @@ return array(
     ),
     'frac_name' => array(
         array('kopeck', 'kopecks'),
-    )
+    ),
+    'country_iso3' => 'BLR',
 );

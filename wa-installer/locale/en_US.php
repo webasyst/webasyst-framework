@@ -16,7 +16,7 @@ return array(
     => 'Connect',
     'Retry'
     => 'Retry',
-    'Webasyst Installer will deploy archive with Webasyst system files and apps in this folder.'
+    'Webasyst Installer will deploy the archive with Webasyst system files and apps in this folder.'
     => 'Webasyst Installer will deploy the archive with Webasyst system and apps files in this folder.',
     'Install Webasyst'
     => 'Install Webasyst',
@@ -24,25 +24,25 @@ return array(
     => 'Web server',
     'Host'
     => 'Host',
-    'Server fully satisfies Webasyst system requirements.'
+    'The server fully satisfies Webasyst system requirements.'
     => 'You server fully satisfies Webasyst system requirements.',
-    'Server does not meet Webasyst system requirements. Installer can not proceed with the installation unless all requirements are satisfied.'
+    'The server does not meet Webasyst system requirements. The installer cannot proceed with the installation until all requirements are satisfied.'
     => 'Your server does not meet Webasyst system requirements. The Installer cannot proceed with the installation unless all requirements are satisfied.',
     'An error occurred while attempting to validate system requirements'
     => 'An error has occurred during an attempt to validate system requirements.',
-    'All files successfully extracted. Click "Continue" button below.'
+    'All files successfully extracted. Click “Continue”.'
     => 'All files have been successfully extracted. Click “Continue” button below.',
 
     'An error occurred during the installation'
     => 'An error has occurred during the installation.',
-    'Failed to connect to the "%s" database. (%s)'
+    'Failed to connect to the “%s” database. (%s)'
     => 'Failed to connect to database “%s”. (%s)',
-    'Failed to connect to "%s" MySQL database server. (%s)'
+    'Failed to connect to the “%s” MySQL database server. (%s)'
     => 'Failed to connect to MySQL database server “%s”. (%s)',
 
     'MySQL database'
     => 'MySQL database',
-    'Enter connection credentials for the MySQL database which will be used by Webasyst to store system and application data.'
+    'Enter connection credentials for the MySQL database which will be used by Webasyst to store its data.'
     => 'Enter connection credentials for the MySQL database, which will be used by Webasyst to store system and application data.',
     'User'
     => 'User',
@@ -50,7 +50,7 @@ return array(
     => 'Password',
     'Database Name'
     => 'Database name',
-    'Webasyst cannot be installed into "%s" database because this database already contains Webasyst tables. Please specify connection credentials for another MySQL database.'
+    'Webasyst cannot be installed into the “%s” database because it already contains Webasyst tables. Please specify connection credentials for another database.'
     => 'Webasyst cannot be installed into database “%s”, because this database already contains Webasyst tables. Please specify connection credentials for another MySQL database.',
     'The database already contains %d tables.'
     => 'The database already contains %d tables.',
@@ -61,7 +61,7 @@ return array(
     => 'Installed!',
     'Webasyst is installed and ready.'
     => 'Webasyst is installed and ready for use.',
-    'Remember this address. This is the address for logging into your Webasyst backend.'
+    'Remember this address. It is used for logging in to your Webasyst backend.'
     => 'Remember this address. You will use it to log in to your Webasyst backend.',
     'Installation Guide'
     => 'Installation guide',
@@ -93,9 +93,9 @@ return array(
     'update'
     => 'Update',
 
-    'Please install updates for the proper verification requirements'
+    'Please install updates to verify system requirements correctly'
     => 'System requirements cannot be validated. Please download the latest Webasyst version from webasyst.com website.',
-    'Unknown requirement case %s'
+    'Unknown system requirement: %s'
     => 'Unknown system requirement: “%s”',
 
     'PHP version'
@@ -156,9 +156,9 @@ return array(
     => 'Web server',
 
 
-        'Use friendly URLs'
+        'Friendly URLs supported'
     => 'SEO-friendly URLs are supported; e.g., /page/1/',
-    'Check archives and files checksum'
+    'Checking archives and files checksum'
     => 'Validation of Webasyst system file and app archive checksum',
     'Check folder rights for installation &amp; updates'
     => 'Minimal file and folder access rights required for installing Webasyst updates and new apps',

@@ -8,7 +8,7 @@
         </div>
         {/if}
 
-        {if $wa_total}
+        {if $wa_total && ifset($service, null) !== waServicesApi::SMS_SERVICE}
         <div class="flexbox vertical">
             <span class="text-gray bold">[s`Remaining`]</span>
             <div class="bold large custom-my-6">{strip}
@@ -79,6 +79,7 @@
         <a href="javascript:void(0)" class="button small custom-mt-8 green" id="js-connect-button"{if empty($is_show_connect)} style="display:none;"{/if}>{if ifset($service, null) === waServicesApi::EMAIL_MESSAGE_SERVICE}[s`Enable Webasyst Email`]{else}[s`Enable services for free`]{/if}</a>
         <a href="javascript:void(0)" class="button small custom-mt-8 green" id="js-balance-button"{if !empty($is_show_connect)} style="display:none;"{/if}>[s`Add credit`]</a>
         <a href="[s`https://www.webasyst.com/pricing/#services`]" target="_blank" class="button small custom-mt-8 nobutton text-gray">[s`Pricing`] <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i></a>
+        <a href="[s`https://www.webasyst.com/my/services/`]" target="_blank" class="button small custom-mt-8 nobutton text-gray">[s`Log`] <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i></a>
     </div>
 
     <p class="gray small custom-mb-0 js-wasender-alert-description"{if empty($is_show_connect)} style="display: none;"{/if}>

@@ -15,5 +15,6 @@ return array(
         array('kopeck', 'kopecks'),
         'kop.',
         'k.',
-    )
+    ),
+    'country_iso3' => 'RUS',
 );

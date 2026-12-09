@@ -13,5 +13,6 @@ return array(
     ),
     'frac_name' => array(
         array('paisa', 'paisas'),
-    )
+    ),
+    'country_iso3' => 'IND',
 );

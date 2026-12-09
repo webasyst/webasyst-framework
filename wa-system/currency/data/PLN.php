@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         'grosz',
-    )
+    ),
+    'country_iso3' => 'POL',
 );

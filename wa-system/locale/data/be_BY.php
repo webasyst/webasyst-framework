@@ -1,7 +1,7 @@
 <?php
 
 return array(
-    'iso3' => 'bel',
+    'iso3' => 'blr',
     'name' => 'Беларуская',
     'region' => 'Беларусь',
     'english_name' => 'Belarusian',

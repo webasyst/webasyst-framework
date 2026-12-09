@@ -1241,6 +1241,9 @@ class waArchiveTar
                 break;
 
             case self::TYPE_SYM:
+                if ($this->maliciousFilename($header['linkname'])) {
+                    break;
+                }
                 if (@file_exists($header['path'])) {
                     @unlink($header['path']);
                 }
@@ -1493,8 +1496,8 @@ class waArchiveTar
             $userinfo = posix_getpwuid($info[4]);
             $groupinfo = posix_getgrgid($info[5]);
 
-            $uname = $userinfo['name'];
-            $gname = $groupinfo['name'];
+            $uname = ifset($userinfo, 'name', '');
+            $gname = ifset($groupinfo, 'name', '');
         } else {
             $uname = '';
             $gname = '';
@@ -1678,12 +1681,15 @@ class waArchiveTar
      * @return bool
      * @access private
      */
-    protected function maliciousFilename($file)
+    protected function maliciousFilename(string $file)
     {
-        if (strpos($file, '/../') !== false) {
+        if (strpos($file, '../') !== false) {
             return true;
         }
-        if (strpos($file, '../') === 0) {
+        if (strpos($file, '..\\') !== false) {
+            return true;
+        }
+        if (strpos($file, '/') === 0) {
             return true;
         }
 

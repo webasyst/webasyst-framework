@@ -67,6 +67,10 @@ class waPayPayment extends waPayment implements waIPayment, waIPaymentMultipleOp
                     'options'      => [
                         ['value' => 'tbank', 'title' => 'Т-Банк'],
                         ['value' => 'yookassa', 'title' => 'ЮКасса'],
+//                        ['value' => 'tochka', 'title' => 'Точка'],
+                        ['value' => 'vtb', 'title' => 'ВТБ (бета)'],
+//                        ['value' => 'alfa', 'title' => 'Альфа-Банк'],
+//                        ['value' => 'sber', 'title' => 'Сбербанк'],
                         ['value' => 'empty', 'title' => 'Выберу позже'],
                     ],
                 ],
@@ -386,6 +390,404 @@ HTML
                 ],*/
 
                 //
+                // Fields for provider='tochka'
+                //
+                'tochka_cyclops_private_key' => [
+                    'value'        => '',
+                    'title'        => 'Приватный ключ',
+                    'description'  => 'Приватный RSA-ключ в формате PEM для подписи запросов Cyclops.',
+                    'control_type' => waHtmlControl::TEXTAREA,
+                    'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
+                ],
+                'tochka_cyclops_thumbprint' => [
+                    'value'        => '',
+                    'title'        => 'Отпечаток ключа',
+                    'description'  => 'Отпечаток ключа для заголовка <code>sign-thumbprint</code> (hex без двоеточий).',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
+                ],
+                'tochka_cyclops_system' => [
+                    'value'        => '',
+                    'title'        => 'Идентификатор площадки',
+                    'description'  => 'Идентификатор площадки для заголовка <code>sign-system</code>.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
+                ],
+                'tochka_cyclops_nominal_code' => [
+                    'value'        => '',
+                    'title'        => 'Номер номинального счёта',
+                    'description'  => '20 цифр. Необязателен: если не указан, используется счёт по умолчанию.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+                'tochka_cyclops_nominal_bic' => [
+                    'value'        => '',
+                    'title'        => 'БИК номинального счёта',
+                    'description'  => '9 цифр. Необязателен.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+                'tochka_cyclops_merchant_id' => [
+                    'value'        => '',
+                    'title'        => 'Идентификатор мерчанта',
+                    'description'  => 'Необязательный параметр <code>merchant_id</code> метода генерации QR-кода.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+                'tochka_cyclops_qr_width' => [
+                    'value'        => '300',
+                    'title'        => 'Ширина QR-кода',
+                    'description'  => 'От 1 до 1500 пикселей. По умолчанию <code>300</code>.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+                'tochka_cyclops_qr_height' => [
+                    'value'        => '300',
+                    'title'        => 'Высота QR-кода',
+                    'description'  => 'От 1 до 1500 пикселей. По умолчанию <code>300</code>.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+                'tochka_redirect_ttl' => [
+                    'value'        => '1440',
+                    'title'        => 'Время жизни QR-кода',
+                    'description'  => 'Локальный TTL для проверки статуса. По умолчанию <code>1440</code> минут (24 часа).',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+                'tochka_fee_percent' => [
+                    'value'        => '0',
+                    'title'        => 'Комиссия провайдера (%)',
+                    'description'  => 'Ставка комиссии СБП в процентах для расчёта суммы комиссии.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+                'tochka_test_mode' => [
+                    'value'        => '',
+                    'title'        => 'Тестовый режим',
+                    'description'  => 'Переключает запросы на тестовый слой <code>pre.tochka.com</code> и включает подробное логирование.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
+
+                //
+                // Fields for provider='vtb'
+                //
+                'vtb_sbp_merchant_authorization' => [
+                    'value'        => '',
+                    'title'        => 'Merchant-Authorization',
+                    'description'  => 'Значение заголовка Merchant-Authorization, выданное ВТБ для SBP Gateway.',
+                    'control_type' => waHtmlControl::PASSWORD,
+                    'class'        => ['field-provider-specific', 'provider-vtb', 'required'],
+                ],
+                'vtb_sbp_client_id' => [
+                    'value'        => '',
+                    'title'        => 'Client ID',
+                    'description'  => 'client_id SBP Gateway, выданный ВТБ.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-vtb', 'required'],
+                ],
+                'vtb_client_secret' => [
+                    'value'        => '',
+                    'title'        => 'Client Secret',
+                    'description'  => 'client_secret для OAuth2 Client Credentials.',
+                    'control_type' => waHtmlControl::PASSWORD,
+                    'class'        => ['field-provider-specific', 'provider-vtb', 'required'],
+                ],
+                'vtb_redirect_ttl' => [
+                    'value'        => '1440',
+                    'title'        => 'Время жизни QR-кода',
+                    'description'  => 'По умолчанию <code>1440</code> минут (24 часа).',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-vtb'],
+                ],
+                'vtb_fee_percent' => [
+                    'value'        => '0',
+                    'title'        => 'Комиссия провайдера (%)',
+                    'description'  => 'Ставка комиссии СБП в процентах для расчёта суммы комиссии.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-vtb'],
+                ],
+                'vtb_test_mode' => [
+                    'value'        => '',
+                    'title'        => 'Тестовый режим',
+                    'description'  => 'Переключает запросы на песочницу SBP Gateway и включает подробное логирование.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-vtb'],
+                ],
+                'vtb_verify_ssl' => [
+                    'value'        => '',
+                    'title'        => 'Проверять TLS-сертификат',
+                    'description'  => 'Включайте, если в системе установлен корневой сертификат Минцифры.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-vtb'],
+                ],
+
+                //
+                // Fields for provider='alfa'
+                //
+                'alfa_username' => [
+                    'value'        => '',
+                    'title'        => 'Логин API-пользователя',
+                    'description'  => 'Логин учётной записи API продавца, выданный Альфа-Банком при подключении интернет-эквайринга.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-alfa', 'required'],
+                ],
+                'alfa_password' => [
+                    'value'        => '',
+                    'title'        => 'Пароль API-пользователя',
+                    'description'  => 'Пароль учётной записи API продавца. Для СБП рекомендуется указывать логин и пароль; открытый токен используется, только если пароль не задан.',
+                    'control_type' => waHtmlControl::PASSWORD,
+                    'class'        => ['field-provider-specific', 'provider-alfa', 'required'],
+                ],
+                'alfa_token' => [
+                    'value'        => '',
+                    'title'        => 'Открытый токен',
+                    'description'  => 'Необязательно. Используется, если не указан пароль.',
+                    'control_type' => waHtmlControl::PASSWORD,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_two_steps' => [
+                    'value'        => '',
+                    'title'        => 'Двухстадийная оплата картами',
+                    'description'  => 'К оплате через СБП не применяется.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_check_data_tax' => [
+                    'value'        => '',
+                    'title'        => 'Фискализация чеков',
+                    'description'  => 'Если включено, то этот способ оплаты доступен только в следующих случаях:'
+            .'<br>'
+            .'— либо к позициям заказа и стоимости доставки не применяются налоги;'
+            .'<br>'
+            .'— либо размер налога составляет 0%, 5%, 7%, 10%, 20% или 22% и <em>включен</em> в стоимость позиций заказа и в стоимость доставки.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_tax_system' => [
+                    'value'        => '0',
+                    'title'        => 'Система налогообложения',
+                    'description'  => 'Параметр <code>taxSystem</code> для чеков 54-ФЗ.',
+                    'control_type' => waHtmlControl::SELECT,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                    'options'      => [
+                        ['value' => '0', 'title' => 'Общая СН'],
+                        ['value' => '1', 'title' => 'Упрощённая СН: доходы'],
+                        ['value' => '2', 'title' => 'Упрощённая СН: доходы минус расходы'],
+                        ['value' => '3', 'title' => 'Единый налог на вменённый доход'],
+                        ['value' => '4', 'title' => 'Единый сельскохозяйственный налог'],
+                        ['value' => '5', 'title' => 'Патентная СН'],
+                    ],
+                ],
+                'alfa_redirect_ttl' => [
+                    'value'        => '1440',
+                    'title'        => 'Время жизни ссылки и QR-кода',
+                    'description'  => 'По умолчанию <code>1440</code> минут (24 часа).',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_language' => [
+                    'value'        => 'ru',
+                    'title'        => 'Язык платёжной формы',
+                    'description'  => '',
+                    'control_type' => waHtmlControl::SELECT,
+                    'options'      => [
+                        ['value' => 'ru', 'title' => 'Русский'],
+                        ['value' => 'en', 'title' => 'Английский'],
+                    ],
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_fee_percent' => [
+                    'value'        => '0',
+                    'title'        => 'Комиссия провайдера (%)',
+                    'description'  => 'Ставка комиссии эквайринга или СБП в процентах для расчёта суммы комиссии.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_test_mode' => [
+                    'value'        => '',
+                    'title'        => 'Тестовый режим',
+                    'description'  => 'Переключает запросы на песочницу Альфа-Банка (<code>alfa.rbsuat.com</code>) и включает подробное логирование.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_verify_ssl' => [
+                    'value'        => '1',
+                    'title'        => 'Проверять TLS-сертификат',
+                    'description'  => 'Проверять TLS-сертификат платёжного шлюза. Отключайте только при отсутствии актуальных корневых сертификатов в системе.',
+                    'control_type' => waHtmlControl::SELECT,
+                    'options'      => [
+                        ['value' => '1', 'title' => 'Да'],
+                        ['value' => '0', 'title' => 'Нет'],
+                    ],
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+                'alfa_callback_secret' => [
+                    'value'        => '',
+                    'title'        => 'Секрет для проверки уведомлений',
+                    'description'  => 'Секрет для проверки checksum callback-уведомлений (HMAC-SHA256). Оставьте пустым, если банк не присылает checksum.',
+                    'control_type' => waHtmlControl::PASSWORD,
+                    'class'        => ['field-provider-specific', 'provider-alfa'],
+                ],
+
+                //
+                // Fields for provider='sber'
+                //
+                'sber_username' => [
+                    'value'        => '',
+                    'title'        => 'Логин API-пользователя',
+                    'description'  => 'Логин учётной записи API продавца, выданный Сбербанком для ecom API платёжного шлюза.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-sber', 'required'],
+                ],
+                'sber_password' => [
+                    'value'        => '',
+                    'title'        => 'Пароль API-пользователя',
+                    'description'  => 'Пароль учётной записи API продавца. ecom API использует только логин и пароль, открытый токен не поддерживается.',
+                    'control_type' => waHtmlControl::PASSWORD,
+                    'class'        => ['field-provider-specific', 'provider-sber', 'required'],
+                ],
+                'sber_two_steps' => [
+                    'value'        => '',
+                    'title'        => 'Двухстадийная оплата картами',
+                    'description'  => 'К оплате через СБП не применяется.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_check_data_tax' => [
+                    'value'        => '',
+                    'title'        => 'Фискализация чеков',
+                    'description'  => 'Передавать orderBundle для формирования чеков 54-ФЗ. Для включения нужны данные компании (e-mail и ИНН), СНО, а также e-mail или телефон покупателя.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_tax_system' => [
+                    'value'        => '0',
+                    'title'        => 'Система налогообложения',
+                    'description'  => 'Используется для поля <code>company.sno</code> в чеке. В ecom API нет отдельного параметра <code>taxSystem</code>; ЕНВД не поддерживается.',
+                    'control_type' => waHtmlControl::SELECT,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                    'options'      => [
+                        ['value' => '0', 'title' => 'Общая СН'],
+                        ['value' => '1', 'title' => 'Упрощённая СН: доходы'],
+                        ['value' => '2', 'title' => 'Упрощённая СН: доходы минус расходы'],
+                        ['value' => '4', 'title' => 'Единый сельскохозяйственный налог'],
+                        ['value' => '5', 'title' => 'Патентная СН'],
+                    ],
+                ],
+                'sber_company_sno' => [
+                    'value'        => '',
+                    'title'        => 'СНО для чеков (необязательно)',
+                    'description'  => 'Строковый код СНО ecom API: <code>osn</code>, <code>usn_income</code>, <code>usn_income_outcome</code>, <code>esn</code>, <code>patent</code>. Если не указан, используется значение из «Система налогообложения».',
+                    'control_type' => waHtmlControl::SELECT,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                    'options'      => [
+                        ['value' => '', 'title' => 'Из «Система налогообложения»'],
+                        ['value' => 'osn', 'title' => 'osn'],
+                        ['value' => 'usn_income', 'title' => 'usn_income'],
+                        ['value' => 'usn_income_outcome', 'title' => 'usn_income_outcome'],
+                        ['value' => 'esn', 'title' => 'esn'],
+                        ['value' => 'patent', 'title' => 'patent'],
+                    ],
+                ],
+                'sber_company_email' => [
+                    'value'        => '',
+                    'title'        => 'E-mail компании для чеков',
+                    'description'  => 'Тег ФФД 1117. Обязателен при включённой фискализации.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_company_inn' => [
+                    'value'        => '',
+                    'title'        => 'ИНН компании для чеков',
+                    'description'  => 'Тег ФФД 1018, 10 или 12 цифр. Обязателен при включённой фискализации, если ИНН не удаётся определить из профиля клиента.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_company_payment_address' => [
+                    'value'        => '',
+                    'title'        => 'Адрес сайта расчёта',
+                    'description'  => 'Тег ФФД 1187. Если не указан, используется корневой URL сайта.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_ffd_version' => [
+                    'value'        => '1.2',
+                    'title'        => 'Версия ФФД',
+                    'description'  => 'Должна совпадать с версией в настройках ОФД.',
+                    'control_type' => waHtmlControl::SELECT,
+                    'options'      => [
+                        ['value' => '1.05', 'title' => '1.05'],
+                        ['value' => '1.2', 'title' => '1.2'],
+                    ],
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_payment_method' => [
+                    'value'        => 'full_payment',
+                    'title'        => 'Признак способа расчёта в чеках',
+                    'description'  => 'Категория способа оплаты всех позиций в чеке — для передачи в налоговую инспекцию.',
+                    'control_type' => waHtmlControl::SELECT,
+                    'options'      => array_map(function($value) {
+                        return ['value' => $value, 'title' => $value];
+                    }, $this->getPaymentMethodTypes()),
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_payment_object' => [
+                    'value'        => 'service',
+                    'title'        => 'Признак предмета расчёта в чеках',
+                    'description'  => 'Категория ваших товаров или услуг для чека. Для ФФД 1.2 значение автоматически преобразуется в числовой код.',
+                    'control_type' => waHtmlControl::SELECT,
+                    'options'      => array_map(function($value) {
+                        return ['value' => $value, 'title' => $value];
+                    }, $this->getTbankProductTypes()),
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_redirect_ttl' => [
+                    'value'        => '1440',
+                    'title'        => 'Время жизни заказа (минуты)',
+                    'description'  => 'Передаётся как <code>sessionTimeoutSecs</code>. Для СБП срок не должен превышать 90 дней. По умолчанию <code>1440</code> минут (24 часа).',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_language' => [
+                    'value'        => 'ru',
+                    'title'        => 'Язык платёжной формы',
+                    'description'  => '',
+                    'control_type' => waHtmlControl::SELECT,
+                    'options'      => [
+                        ['value' => 'ru', 'title' => 'Русский'],
+                        ['value' => 'en', 'title' => 'Английский'],
+                    ],
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_fee_percent' => [
+                    'value'        => '0',
+                    'title'        => 'Комиссия провайдера (%)',
+                    'description'  => 'Ставка комиссии эквайринга или СБП в процентах для расчёта суммы комиссии.',
+                    'control_type' => waHtmlControl::INPUT,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_test_mode' => [
+                    'value'        => '',
+                    'title'        => 'Тестовый режим',
+                    'description'  => 'Переключает запросы на тестовый контур <code>ecomtest.sberbank.ru</code> (прод — <code>epay.sberbank.ru</code>) и включает подробное логирование.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+                'sber_verify_ssl' => [
+                    'value'        => '1',
+                    'title'        => 'Проверять TLS-сертификат',
+                    'description'  => 'Проверять TLS-сертификат платёжного шлюза. Отключайте только при отсутствии актуальных корневых сертификатов в системе.',
+                    'control_type' => waHtmlControl::SELECT,
+                    'options'      => [
+                        ['value' => '1', 'title' => 'Да'],
+                        ['value' => '0', 'title' => 'Нет'],
+                    ],
+                    'class'        => ['field-provider-specific', 'provider-sber'],
+                ],
+
+                //
                 // Fields for provider='empty'
                 //
                 'text' => [
@@ -519,6 +921,85 @@ HTML
                     }
                 }
                 break;
+            case 'tochka':
+                $defaults = [
+                    'tochka_cyclops_private_key' => '',
+                    'tochka_cyclops_thumbprint' => '',
+                    'tochka_cyclops_system' => '',
+                    'tochka_cyclops_nominal_code' => '',
+                    'tochka_cyclops_nominal_bic' => '',
+                    'tochka_cyclops_merchant_id' => '',
+                    'tochka_cyclops_qr_width' => '300',
+                    'tochka_cyclops_qr_height' => '300',
+                    'tochka_redirect_ttl' => '1440',
+                    'tochka_fee_percent' => '0',
+                    'tochka_test_mode' => 0,
+                ];
+                $api_save_request = [
+                    'provider' => 'tochka',
+                    'settings' => array_intersect_key($settings + $defaults, $defaults),
+                ];
+                break;
+            case 'vtb':
+                $defaults = [
+                    'vtb_sbp_merchant_authorization' => '',
+                    'vtb_sbp_client_id' => '',
+                    'vtb_client_secret' => '',
+                    'vtb_redirect_ttl' => '1440',
+                    'vtb_fee_percent' => '0',
+                    'vtb_test_mode' => 0,
+                    'vtb_verify_ssl' => 0,
+                ];
+                $api_save_request = [
+                    'provider' => 'vtb',
+                    'settings' => array_intersect_key($settings + $defaults, $defaults),
+                ];
+                break;
+            case 'alfa':
+                $defaults = [
+                    'alfa_username' => '',
+                    'alfa_password' => '',
+                    'alfa_token' => '',
+                    'alfa_two_steps' => 0,
+                    'alfa_check_data_tax' => 0,
+                    'alfa_tax_system' => '0',
+                    'alfa_redirect_ttl' => '1440',
+                    'alfa_language' => 'ru',
+                    'alfa_fee_percent' => '0',
+                    'alfa_test_mode' => 0,
+                    'alfa_verify_ssl' => '1',
+                    'alfa_callback_secret' => '',
+                ];
+                $api_save_request = [
+                    'provider' => 'alfa',
+                    'settings' => array_intersect_key($settings + $defaults, $defaults),
+                ];
+                break;
+            case 'sber':
+                $defaults = [
+                    'sber_username' => '',
+                    'sber_password' => '',
+                    'sber_two_steps' => 0,
+                    'sber_check_data_tax' => 0,
+                    'sber_tax_system' => '0',
+                    'sber_company_sno' => '',
+                    'sber_company_email' => '',
+                    'sber_company_inn' => '',
+                    'sber_company_payment_address' => '',
+                    'sber_ffd_version' => '1.2',
+                    'sber_payment_method' => 'full_payment',
+                    'sber_payment_object' => 'service',
+                    'sber_redirect_ttl' => '1440',
+                    'sber_language' => 'ru',
+                    'sber_fee_percent' => '0',
+                    'sber_test_mode' => 0,
+                    'sber_verify_ssl' => '1',
+                ];
+                $api_save_request = [
+                    'provider' => 'sber',
+                    'settings' => array_intersect_key($settings + $defaults, $defaults),
+                ];
+                break;
             default: // empty
                 $settings['provider'] = 'empty';
                 $api_save_request = [
@@ -610,14 +1091,17 @@ HTML
                 if ($do_fiscalization) {
                     $do_fiscalization = ifempty($r, 'response', 'declare_fiscalization_data', true);
                 }
-
+                $fee_amount = null;
+                if (isset($r['response']['service_fee_value']) || isset($r['response']['provider_fee_value'])) {
+                    $fee_amount = ifset($r, 'response', 'service_fee_value', 0.0) + ifset($r, 'response', 'provider_fee_value', 0.0);
+                }
                 $this->handlePayment(
                     $order_data['id'], $order_data['total'], $order_data['currency'],
                     $do_fiscalization,
                     ifset($r, 'response', 'payment_state', null) === waPayment::STATE_CAPTURED,
                     ifset($r, 'response', 'payment_method', null) === 'sbp',
                     ifset($r, 'response', 'service_fee_percent', null),
-                    ifset($r, 'response', 'service_fee_value', null)
+                    $fee_amount
                 );
             //} else if ($error == 'already_in_progress') {
             //} else if ($error == 'already_refunded') {
@@ -1037,13 +1521,17 @@ EOF;
                 if ($do_fiscalization) {
                     $do_fiscalization = ifempty($r, 'response', 'declare_fiscalization_data', true);
                 }
+                $fee_amount = null;
+                if (isset($r['response']['service_fee_value']) || isset($r['response']['provider_fee_value'])) {
+                    $fee_amount = ifset($r, 'response', 'service_fee_value', 0.0) + ifset($r, 'response', 'provider_fee_value', 0.0);
+                }
                 $this->handlePayment(
                     $order_data['id'], $amount, $currency,
                     $do_fiscalization,
                     $payment_state === waPayment::STATE_CAPTURED,
                     ifset($r, 'response', 'payment_method', null) === 'sbp',
                     ifset($r, 'response', 'service_fee_percent', null),
-                    ifset($r, 'response', 'service_fee_value', null)
+                    $fee_amount
                 );
             } else if ($payment_state == waPayment::STATE_REFUNDED || $payment_state == waPayment::STATE_PARTIAL_REFUNDED) {
                 // state polling for refunds not supported yet
@@ -1120,10 +1608,12 @@ EOF;
         unset($transaction['view_data']);
 
         $save_params = [];
+        $fee_precise = true;
         if ($fee_percent) {
             $save_params['payment_fee_percent'] = $fee_percent;
             if ($fee_amount === null) {
                 $fee_amount = round($api_order_paid_amount*$fee_percent/100, 2);
+                $fee_precise = false;
             }
         }
         if ($fee_amount) {
@@ -1150,6 +1640,23 @@ EOF;
                         'request_url' => wa()->getConfig()->getRequestUrl(),
                     ]);
                 }
+            }
+
+            try {
+                $description = _ws('Webasyst Pay fee');
+                if ($fee_amount && $fee_percent) {
+                    $description .= ' '.$fee_percent.'%';
+                }
+                $this->getAdapter()->declareFees($order_id, $this, (float)$fee_amount, $description, $fee_precise);
+            } catch (Throwable $e) {
+                self::log($this->id, [
+                    'Unable to declare fees',
+                    $e->getMessage(),
+                    $e instanceof waException ? $e->getFullTraceAsString() : $e->getTraceAsString(),
+                    'method' => __METHOD__,
+                    'order_id' => $order_id,
+                    'fee_amount' => $fee_amount,
+                ]);
             }
 
             $transaction_data = $this->saveTransaction($transaction) + $transaction_data;
@@ -1265,13 +1772,17 @@ EOF;
         if ($request['state'] == waPayment::STATE_REFUNDED || $request['state'] == waPayment::STATE_PARTIAL_REFUNDED) {
             $this->handleRefund($order_id, $request['amount'], $request['currency_id'], $request['state'] == waPayment::STATE_REFUNDED);
         } else if ($request['state'] == waPayment::STATE_AUTH || $request['state'] == waPayment::STATE_CAPTURED) {
+            $fee_amount = null;
+            if (isset($request['service_fee_value']) || isset($request['provider_fee_value'])) {
+                $fee_amount = ifset($request, 'service_fee_value', 0.0) + ifset($request, 'provider_fee_value', 0.0);
+            }
             $this->handlePayment(
                 $order_id, $request['amount'], $request['currency_id'],
                 false,
                 $request['state'] == waPayment::STATE_CAPTURED,
                 ifset($request, 'payment_method', null) === 'sbp',
                 ifset($request, 'service_fee_percent', null),
-                ifset($request, 'service_fee_value', null)
+                $fee_amount
             );
         }
 
@@ -1328,6 +1839,10 @@ EOF;
                 return !!$this->getSettings('manual_capture');
             case 'tbank':
                 return !!$this->getSettings('two_steps');
+            case 'alfa':
+                return !!$this->getSettings('alfa_two_steps');
+            case 'sber':
+                return !!$this->getSettings('sber_two_steps');
         }
         return false;
     }

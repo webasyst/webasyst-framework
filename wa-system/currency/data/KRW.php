@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         'jeon',
-    )
+    ),
+    'country_iso3' => 'KOR',
 );

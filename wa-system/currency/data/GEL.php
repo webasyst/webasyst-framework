@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         'tetri',
-    )
+    ),
+    'country_iso3' => 'GEO',
 );

@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         array('satang', 'satangs'),
-    )
+    ),
+    'country_iso3' => 'THA',
 );

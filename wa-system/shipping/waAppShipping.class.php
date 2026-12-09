@@ -84,4 +84,10 @@ abstract class waAppShipping implements waiPluginApp
     {
         ;
     }
+
+    /** @since 4.5.0 */
+    public function declareFees($order_id, waShipping $plugin, $fee_amount, ?string $description = null, bool $precise = false, bool $preliminary = false)
+    {
+        ;
+    }
 }

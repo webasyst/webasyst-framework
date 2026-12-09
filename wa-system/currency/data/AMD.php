@@ -11,5 +11,6 @@ return array(
         array('dram', 'drams'),
     ),
     'frac_name' => array(
-    )
+    ),
+    'country_iso3' => 'ARM',
 );

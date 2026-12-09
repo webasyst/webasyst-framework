@@ -1,4 +1,4 @@
-{$providers = ['tbank', 'yookassa', 'empty']}
+{$providers = ['tbank', 'yookassa', 'vtb', 'empty']}
 {$img_path = "`$wa_static_url`wa-content/img/payment"}
 
 <script>
@@ -58,10 +58,11 @@
 
 <div id="pay-wizard">
     <div class="custom-mb-16">
-        <h2>Мгновенная оплата по QR-коду СБП</h2>
+        <h2>Приоритизация СБП над оплатой по карте</h2>
     </div>
     <p class="small">
-        QR-код на оплату показывается покупателю сразу же после оформления заказа без перехода на сайт платежной системы.
+        СБП — самый выгодный способ приема онлайн-платежей для интернет-магазинов. С высокой конверсией и минимальной комиссией.
+        QR-код на оплату по СБП показывается покупателю сразу же после оформления заказа на вашем сайте и без перехода на сайт платежной системы.
     </p>
     <p class="small">
         Обработка платежа происходит через платежную систему на ваш выбор: ЮКасса или Т-Касса. Комиссия СБП 0,4—0,7% и условия работы в обеих системах идентичные. Зачисление на счет — мгновенное.
@@ -142,6 +143,74 @@
             </li>
         </ul>
     </div>
+        {* Точка *}
+    <div data-step="1" data-provider="tochka" style="display: none;">
+        <h5 class="custom-mt-24">
+            Есть ли у вас аккаунт в Точке?
+        </h5>
+        <span class="small custom-px-4 custom-py-2">
+            Нужно подключить сервис «Расчёты по номинальному счёту» и метод генерации QR-кодов СБП (Cyclops v2).
+        </span>
+        <ul class="chips rounded custom-mb-0">
+            <li class="small" data-account-exists="0">
+                <a href="javascript:void(0);">Еще нет аккаунта в Точке</a>
+            </li>
+            <li class="small" data-account-exists="1">
+                <a href="javascript:void(0);">Я уже клиент Точки</a>
+            </li>
+        </ul>
+    </div>
+        {* ВТБ *}
+    <div data-step="1" data-provider="vtb" style="display: none;">
+        <h5 class="custom-mt-24">
+            Есть ли у вас интернет-эквайринг ВТБ?
+        </h5>
+        <span class="small custom-px-4 custom-py-2">
+            Нужно иметь расчётный счёт в ВТБ и подключить интернет-эквайринг или приём платежей по СБП.
+        </span>
+        <ul class="chips rounded custom-mb-0">
+            <li class="small" data-account-exists="0">
+                <a href="javascript:void(0);">Еще нет аккаунта ВТБ</a>
+            </li>
+            <li class="small" data-account-exists="1">
+                <a href="javascript:void(0);">Уже подключен интернет-эквайринг</a>
+            </li>
+        </ul>
+    </div>
+        {* Альфа-Банк *}
+    <div data-step="1" data-provider="alfa" style="display: none;">
+        <h5 class="custom-mt-24">
+            Есть ли у вас интернет-эквайринг Альфа-Банка?
+        </h5>
+        <span class="small custom-px-4 custom-py-2">
+            Нужно иметь расчётный счёт в Альфа-Банке и подключить интернет-эквайринг или приём платежей по СБП.
+        </span>
+        <ul class="chips rounded custom-mb-0">
+            <li class="small" data-account-exists="0">
+                <a href="javascript:void(0);">Еще нет аккаунта Альфа-Банка</a>
+            </li>
+            <li class="small" data-account-exists="1">
+                <a href="javascript:void(0);">Уже подключен интернет-эквайринг</a>
+            </li>
+        </ul>
+    </div>
+        {* Сбербанк *}
+    <div data-step="1" data-provider="sber" style="display: none;">
+        <h5 class="custom-mt-24">
+            Есть ли у вас интернет-эквайринг Сбербанка?
+        </h5>
+        <span class="small custom-px-4 custom-py-2">
+            Нужно иметь расчётный счёт в Сбербанке и подключить интернет-эквайринг или приём платежей по СБП.
+        </span>
+        <ul class="chips rounded custom-mb-0">
+            <li class="small" data-account-exists="0">
+                <a href="javascript:void(0);">Еще нет аккаунта Сбербанка</a>
+            </li>
+            <li class="small" data-account-exists="1">
+                <a href="javascript:void(0);">Уже подключен интернет-эквайринг</a>
+            </li>
+        </ul>
+    </div>
         {* Пропуск настройки *}
     <div data-step="1" data-provider="empty" data-account-exists="1" style="display: none;">
         <p class="small custom-mt-16 custom-mb-8">
@@ -182,6 +251,79 @@
         </h5>
         <div class="fields-group">
             {* сюда вставятся обязательные поля из таба "Т-Банк" *}
+            <button type="button" class="js-save custom-mt-32">[`Save`]</button>
+        </div>
+    </div>
+        {* Точка *}
+    <div data-step="2" data-provider="tochka" data-account-exists="0" style="display: none;">
+        <h5 class="custom-mt-24">
+            Подключиться к Точке
+        </h5>
+        <div class="js-form"></div>
+    </div>
+    <div data-step="2" data-provider="tochka" data-account-exists="1" style="display: none;">
+        <h5 class="custom-mt-24">
+            Заполните данные площадки Cyclops в Точке
+        </h5>
+        <div class="fields-group">
+            {* сюда вставятся обязательные поля из таба "Точка" *}
+            <button type="button" class="js-save custom-mt-32">[`Save`]</button>
+        </div>
+    </div>
+        {* ВТБ *}
+    <div data-step="2" data-provider="vtb" data-account-exists="0" style="display: none;">
+        <h5 class="custom-mt-24">
+            Подключиться к ВТБ
+        </h5>
+        <p class="small custom-mt-16">
+            Чтобы принимать оплату через ВТБ, подключите интернет-эквайринг или приём платежей по СБП в банке.
+            После подключения обновите эту страницу и выберите вариант «Уже подключен интернет-эквайринг».
+        </p>
+    </div>
+    <div data-step="2" data-provider="vtb" data-account-exists="1" style="display: none;">
+        <h5 class="custom-mt-24">
+            Заполните данные своего аккаунта в ВТБ
+        </h5>
+        <div class="fields-group">
+            {* сюда вставятся обязательные поля из таба "ВТБ" *}
+            <button type="button" class="js-save custom-mt-32">[`Save`]</button>
+        </div>
+    </div>
+        {* Альфа-Банк *}
+    <div data-step="2" data-provider="alfa" data-account-exists="0" style="display: none;">
+        <h5 class="custom-mt-24">
+            Подключиться к Альфа-Банку
+        </h5>
+        <p class="small custom-mt-16">
+            Чтобы принимать оплату через Альфа-Банк, подключите интернет-эквайринг или приём платежей по СБП в банке.
+            После подключения обновите эту страницу и выберите вариант «Уже подключен интернет-эквайринг».
+        </p>
+    </div>
+    <div data-step="2" data-provider="alfa" data-account-exists="1" style="display: none;">
+        <h5 class="custom-mt-24">
+            Заполните данные своего аккаунта в Альфа-Банке
+        </h5>
+        <div class="fields-group">
+            {* сюда вставятся обязательные поля из таба "Альфа-Банк" *}
+            <button type="button" class="js-save custom-mt-32">[`Save`]</button>
+        </div>
+    </div>
+        {* Сбербанк *}
+    <div data-step="2" data-provider="sber" data-account-exists="0" style="display: none;">
+        <h5 class="custom-mt-24">
+            Подключиться к Сбербанку
+        </h5>
+        <p class="small custom-mt-16">
+            Чтобы принимать оплату через Сбербанк, подключите интернет-эквайринг или приём платежей по СБП в банке.
+            После подключения обновите эту страницу и выберите вариант «Уже подключен интернет-эквайринг».
+        </p>
+    </div>
+    <div data-step="2" data-provider="sber" data-account-exists="1" style="display: none;">
+        <h5 class="custom-mt-24">
+            Заполните данные своего аккаунта в Сбербанке
+        </h5>
+        <div class="fields-group">
+            {* сюда вставятся обязательные поля из таба "Сбербанк" *}
             <button type="button" class="js-save custom-mt-32">[`Save`]</button>
         </div>
     </div>

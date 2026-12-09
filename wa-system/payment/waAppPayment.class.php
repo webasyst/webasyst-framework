@@ -233,4 +233,10 @@ abstract class waAppPayment implements waiPluginApp
     {
         ;
     }
+
+    /** @since 4.5.0 */
+    public function declareFees($order_id, waPayment $plugin, $fee_amount, ?string $description = null, bool $precise = false, bool $preliminary = false)
+    {
+        ;
+    }
 }

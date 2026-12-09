@@ -16,5 +16,6 @@ return array(
     'frac_name' => array(
         'fen',
         'jiao',
-    )
+    ),
+    'country_iso3' => 'CHN',
 );

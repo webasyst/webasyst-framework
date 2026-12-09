@@ -1555,21 +1555,21 @@ var WAThemeSettings = ( function($) {
 
         const checkRetinaRecommendation = (max_width, natural_width, changed_width) => {
             const displayed_width = Math.max(min_width, Math.min(changed_width, max_width));
-
-            const show_retina_hint = natural_width > 0 && natural_width < 2 * displayed_width;
-            const recommended_width = Math.min(Math.ceil(natural_width / 2), max_width);
-            const recommended_retina_width = Math.ceil(2 * displayed_width);
-
-            const can_reduce_scale = natural_width >= min_width * 2;
-            return { can_reduce_scale, show_retina_hint, recommended_width, recommended_retina_width };
+            return {
+                can_reduce_scale: natural_width >= min_width * 2,
+                show_retina_hint: natural_width > 0 && natural_width < 2 * displayed_width,
+                recommended_width: Math.min(Math.ceil(natural_width / 2), max_width),
+                recommended_retina_width: Math.ceil(2 * displayed_width)
+            };
         };
 
         const initImageScale = function() {
             const $image_scale = $(this);
-            const image_name = $image_scale.data("image-name");
-            const $target_image_input = that.$form.find(`[name="${image_name}"]`);
+            const $image_name = $image_scale.data("image-name");
+            const $target_image_input = that.$form.find(`[name="${$image_name}"]`);
+
             if (!$target_image_input.length) {
-                console.error('No image: ' + image_name);
+                console.error('No image: ' + $image_name);
                 return;
             }
 
@@ -1577,93 +1577,129 @@ var WAThemeSettings = ( function($) {
             if (!max_width) return;
 
             const half_max_width = Math.ceil(max_width / 2);
+            const $field = $image_scale.closest('.field');
             const $input = $image_scale.find('input');
+            const $slider_wrapper = $image_scale.find(".slider-wrapper");
 
-            const getImage = () => {
-                return $target_image_input.closest('.value').find('img').first();
-            };
-            const setVisibility = (visible = false) => {
-                $image_scale.closest('.field').toggleClass('hidden', !visible);
-            };
-            const notice = ({
-                can_reduce_scale = false,
-                show_retina_hint = false,
-                recommended_width = '',
-                recommended_retina_width = ''
-            } = {}) => {
-                const $notice = $image_scale.find('.js-image-scale-retina')
-                    .toggleClass('hidden', !show_retina_hint);
-                $notice.find('.js-image-scale-retina-reduce').toggleClass('hidden', !can_reduce_scale);
-                $notice.find('.js-image-scale-width').text(recommended_width);
-                $notice.find('.js-image-scale-retina-width').text(recommended_retina_width);
-            };
-            const retinaRecommendationUpdater = (natural_width, $image, is_svg) => (changed_width) => {
-                const result = checkRetinaRecommendation(half_max_width, natural_width, changed_width);
+            const $notice = $image_scale.find('.js-image-scale-retina');
+            const $notice_reduce = $notice.find('.js-image-scale-retina-reduce');
+            const $notice_width = $notice.find('.js-image-scale-width');
+            const $notice_retina_width = $notice.find('.js-image-scale-retina-width');
 
-                if (result.can_reduce_scale) {
-                    const new_width = Math.ceil(changed_width);
-                    $image.css('width', `${new_width}px`);
-                }
+            let $slider = null;
 
-                if (!is_svg) {
-                    notice(result);
-                }
+            const isInvalidWidth = (value) => {
+                const num = parseInt(value);
+                return isNaN(num) || num < min_width || num > half_max_width;
             };
 
-            const getValueSafely = (value = $input.val()) => {
-                value = parseInt(value) || min_width;
-                value = Math.max(min_width, Math.min(value, half_max_width));
-                return value;
-            };
-            const setInputValue = (value = 0) => {
-                $input.val(getValueSafely(value)).trigger('change');
-                return value;
+            const normalizeWidth = (value) => {
+                const num = parseInt(value);
+                if (isNaN(num)) return min_width;
+                return Math.max(min_width, Math.min(num, half_max_width));
             };
 
-            const handle = async (is_image_changed  = false) => {
-                const $image = getImage();
+            const setVisibility = (visible) => {
+                $field.toggleClass('hidden', !visible);
+            };
+
+            const updateNotice = (result) => {
+                $notice.toggleClass('hidden', !result.show_retina_hint);
+                $notice_reduce.toggleClass('hidden', !result.can_reduce_scale);
+                $notice_width.text(result.recommended_width);
+                $notice_retina_width.text(result.recommended_retina_width);
+            };
+
+            const handle = async (is_image_changed = false) => {
+                const $image = $target_image_input.closest('.value').find('img').first();
                 const src = $image.attr('src');
                 const visible = !!src;
+
                 setVisibility(visible);
                 if (!visible) {
-                    setInputValue(0);
+                    $input.val('');
                     return;
                 }
-                $image.css('width', `${getValueSafely()}px`);
 
-                await new Promise((resolve) => setTimeout(resolve, 50)); // Firefox fix
-                const blob = await (await fetch(src, { credentials: 'same-origin'})).blob();
+                const initial_width = $input.val();
+                const invalid_width = isInvalidWidth(initial_width);
+                if (!invalid_width) {
+                    $image.css('width', `${initial_width}px`);
+                }
 
-                const is_svg = blob.type === 'image/svg+xml';
+                await new Promise((resolve) => $image[0].complete ? resolve() : $image.one('load', resolve));
+
+                const res = await fetch(src, { credentials: 'same-origin' });
+                const is_svg = (res.headers.get('content-type') || '').toLowerCase().includes('image/svg+xml');
+                res.body?.cancel();
+
                 const natural_width = $image.prop('naturalWidth');
-                const width = Math.min(natural_width, half_max_width);
-                const updateRetinaRecommendation = retinaRecommendationUpdater(natural_width, $image, is_svg);
+                const current_max = Math.min(natural_width || half_max_width, half_max_width);
 
-                const $slider_wrapper = $image_scale.find(".slider-wrapper").empty();
-                const $slider = $('<div class="slider">').waSlider({
+                let raf_id = null;
+                const applyImageWidth = (width) => {
+                    if (raf_id) cancelAnimationFrame(raf_id);
+                    raf_id = requestAnimationFrame(() => {
+                        $image.css('width', `${Math.ceil(width)}px`);
+                    });
+                };
+
+                const updateRetinaRecommendation = (changed_width) => {
+                    const result = checkRetinaRecommendation(half_max_width, natural_width, changed_width);
+                    if (result.can_reduce_scale) {
+                        applyImageWidth(changed_width);
+                    }
+                    if (is_svg) {
+                        $notice.addClass('hidden');
+                    } else {
+                        updateNotice(result);
+                    }
+                };
+
+                // slider handler
+                $slider_wrapper.empty();
+                $slider = $('<div class="slider">').waSlider({
                     $input_max: $input,
                     hide: { min: true, max: false },
-                    limit: { min: min_width, max: width },
+                    limit: { min: min_width, max: current_max },
                     move: (values) => {
-                        setInputValue(values[1]);
+                        const val = normalizeWidth(values[1]);
+                        $input.val(val).trigger('input');
+                        updateRetinaRecommendation(val);
+                    },
+                    stop: () => {
+                        $input.trigger('change');
                     }
                 });
                 $slider_wrapper.append($slider);
 
-                const updateWidth = () => {
-                    const width = getValueSafely();
-                    $slider.data('slider').setValues([min_width, width]);
-                    updateRetinaRecommendation(width);
-                };
-                $input.prop('min', min_width)
-                    .prop('max', width)
-                    .off('change')
-                    .on('change', () => updateWidth());
+                // input handler
+                $input
+                    .prop('min', min_width)
+                    .prop('max', current_max)
+                    .off('input.scale change.scale')
+                    .on('change.scale', (e) => {
+                        const val = normalizeWidth(e.target.value);
+                        $input.val(val);
 
-                if (is_image_changed) {
-                    setInputValue(width);
+                        const sliderInstance = $slider.data('slider');
+                        if (sliderInstance?.setValues) {
+                            sliderInstance.setValues([min_width, val]);
+                        }
+
+                        updateRetinaRecommendation(val);
+                    });
+
+                if (is_image_changed || invalid_width) {
+                    $input.val(current_max);
+                    updateRetinaRecommendation(current_max);
+
+                    if (is_image_changed) {
+                        $input.trigger('change');
+                    }
                 } else {
-                    updateWidth();
+                    $input.val(initial_width);
+                    updateRetinaRecommendation(initial_width);
                 }
             };
 

@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         'tiyin',
-    )
+    ),
+    'country_iso3' => 'UZB',
 );

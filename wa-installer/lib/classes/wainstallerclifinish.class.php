@@ -322,7 +322,7 @@ class waInstallerCliFinish
             $this->out(sprintf($this->_('Open %s in a browser to create the first user and finish the setup.'), $backend_url.'?lang='.$this->locale_id));
         }
         $this->out('');
-        $this->out($this->_('Remember this address. This is the address for logging into your Webasyst backend.'));
+        $this->out($this->_('Remember this address. It is used for logging in to your Webasyst backend.'));
         $this->out('');
     }
 }

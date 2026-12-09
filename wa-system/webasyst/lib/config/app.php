@@ -3,8 +3,8 @@
 return array(
     'name'         => 'Webasyst',
     'prefix'       => 'webasyst',
-    'version'      => '4.4.1',
-    'critical'     => '4.4.1',
+    'version'      => '4.5.0',
+    'critical'     => '4.5.0',
     'vendor'       => 'webasyst',
     'csrf'         => true,
     'header_items' => array(

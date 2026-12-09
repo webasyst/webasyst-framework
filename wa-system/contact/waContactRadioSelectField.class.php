@@ -4,17 +4,27 @@ class waContactRadioSelectField extends waContactSelectField
 {
     public function getHTML($params = array(), $attrs = '')
     {
-        $value = isset($params['value']) ? $params['value'] : '';
-        
+        $html = '';
         $disabled = '';
+        $value = (string) ifset($params, 'value', '');
+
         if (wa()->getEnv() === 'frontend' && isset($params['my_profile']) && $params['my_profile'] == '1') {
             $disabled = 'disabled="disabled"';
         }
-        
-        $html = '';
         foreach ($this->getOptions() as $k => $v) {
-            $html .= '<label><input type="radio"'.($k == $value ? ' checked="checked"' : '').' '.$disabled.' '.$attrs.' name="'.$this->getHTMLName($params).'" value="'.$k.'"> '.htmlspecialchars($v).'</label>';
+            $_checked = ($k == $value ? 'checked="checked"' : '');
+            $_name = $this->getHTMLName($params);
+            $_val = htmlspecialchars($k);
+            $_label = htmlspecialchars($v);
+
+            $html .= <<<HTML
+<label>
+    <input type="radio" $_checked $disabled $attrs name="$_name" value="$_val">
+    $_label
+</label>
+HTML;
         }
+
         return '<p>'.$html.'</p>';
     }
 }

@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         array('qapik', 'qapiks'),
-    )
+    ),
+    'country_iso3' => 'AZE',
 );

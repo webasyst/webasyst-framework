@@ -56,6 +56,8 @@ class waMailSenderTransport implements Swift_Transport
             return 0;
         }
 
+        $body_data = $this->prepareBodyData($message);
+
         $message_data = [
             'to' => self::convertEmails($message->getTo()),
             'cc' => self::convertEmails($message->getCc()),
@@ -64,8 +66,8 @@ class waMailSenderTransport implements Swift_Transport
             'reply_to' => self::convertEmails($message->getReplyTo(), true),
 
             'subject' => $message->getSubject(),
-            'html' => $message->getBody(),
-            'plaintext' => null, // see below
+            'html' => $body_data['html'],
+            'plaintext' => $body_data['plaintext'], // see below
             'unsubscribe_url' => null, // see below
             'message_log_id' => null, // see below
             'namespace' => 'system_wa',
@@ -119,7 +121,7 @@ class waMailSenderTransport implements Swift_Transport
             }
         }
 
-        foreach(['plaintext', 'unsubscribe_url', 'message_log_id'] as $k) {
+        foreach(['html', 'plaintext', 'unsubscribe_url', 'message_log_id'] as $k) {
             if (!isset($message_data[$k])) {
                 unset($message_data[$k]);
             }
@@ -172,6 +174,41 @@ class waMailSenderTransport implements Swift_Transport
         }
         $this->_eventDispatcher->dispatchEvent($evt, 'sendPerformed');
         return $successfully_sent_count;
+    }
+
+    /**
+     * Returns html and plaintext representations of the message body
+     * for the API payload. HTML and plaintext are mutually exclusive here:
+     * the API builds a text/plain message when only plaintext is passed.
+     *
+     * @param Swift_Mime_Message $message
+     * @return array ['html' => string|null, 'plaintext' => string|null]
+     */
+    protected function prepareBodyData(Swift_Mime_Message $message)
+    {
+        $body = $message->getBody(); // read once: body may be a stream
+        if ($this->isPlaintextBody($message)) {
+            return ['html' => null, 'plaintext' => $body];
+        }
+        return ['html' => $body, 'plaintext' => null];
+    }
+
+    /**
+     * @param Swift_Mime_Message $message
+     * @return bool
+     */
+    protected function isPlaintextBody(Swift_Mime_Message $message)
+    {
+        $content_type = method_exists($message, 'getBodyContentType')
+            ? $message->getBodyContentType()
+            : $message->getContentType();
+
+        if (!is_string($content_type) || $content_type === '') {
+            return false;
+        }
+
+        $content_type = explode(';', $content_type, 2);
+        return strtolower(trim($content_type[0])) === 'text/plain';
     }
 
     /**

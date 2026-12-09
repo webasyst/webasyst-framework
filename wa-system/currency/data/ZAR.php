@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         array('cent', 'cents'),
-    )
+    ),
+    'country_iso3' => 'ZAF',
 );

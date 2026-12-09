@@ -84,7 +84,7 @@ class waImageGd extends waImage
     protected function _create($width, $height)
     {
         // Create an empty image
-        $image = imagecreatetruecolor($width, $height);
+        $image = imagecreatetruecolor((int)$width, (int)$height);
         // Do not apply alpha blending
         imagealphablending($image, false);
         // Save alpha levels
@@ -100,10 +100,10 @@ class waImageGd extends waImage
         $image = $this->_create($width, $height);
 
         if (function_exists('imagecopyresampled')) {
-            if (imagecopyresampled($image, $this->image, 0, 0, 0, 0, $width, $height, $pre_width, $pre_height)) {
+            if (imagecopyresampled($image, $this->image, 0, 0, 0, 0, (int)$width, (int)$height, (int)$pre_width, (int)$pre_height)) {
                 $this->updateInfo($image);
             }
-        } elseif (imagecopyresized($image, $this->image, 0, 0, 0, 0, $width, $height, $pre_width, $pre_height)) {
+        } elseif (imagecopyresized($image, $this->image, 0, 0, 0, 0, (int)$width, (int)$height, (int)$pre_width, (int)$pre_height)) {
             $this->updateInfo($image);
         }
     }
@@ -134,10 +134,10 @@ class waImageGd extends waImage
         $image = $this->_create($width, $height);
 
         if (function_exists('imagecopyresampled')) {
-            if (imagecopyresampled($image, $this->image, 0, 0, $offset_x, $offset_y, $width, $height, $width, $height)) {
+            if (imagecopyresampled($image, $this->image, 0, 0, (int)$offset_x, (int)$offset_y, (int)$width, (int)$height, (int)$width, (int)$height)) {
                 $this->updateInfo($image);
             }
-        } else if (imagecopyresized($image, $this->image, 0, 0, $offset_x, $offset_y, $width, $height, $width, $height)) {
+        } else if (imagecopyresized($image, $this->image, 0, 0, (int)$offset_x, (int)$offset_y, (int)$width, (int)$height, (int)$width, (int)$height)) {
             $this->updateInfo($image);
         }
     }

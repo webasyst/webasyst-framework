@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         array('penny', 'pence'),
-    )
+    ),
+    'country_iso3' => 'GBR',
 );

@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         array('haler', 'halers'),
-    )
+    ),
+    'country_iso3' => 'CZE',
 );

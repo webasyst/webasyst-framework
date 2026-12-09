@@ -11,5 +11,6 @@ return array(
         array('rial', 'rials'),
     ),
     'frac_name' => array(
-    )
+    ),
+    'country_iso3' => 'IRN',
 );

@@ -11,5 +11,6 @@ return array(
         'yen',
     ),
     'frac_name' => array(
-    )
+    ),
+    'country_iso3' => 'JPN',
 );

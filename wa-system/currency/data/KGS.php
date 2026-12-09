@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         'tyiyn',
-    )
+    ),
+    'country_iso3' => 'KGZ',
 );

@@ -10,5 +10,6 @@ return array(
     ),
     'frac_name' => array(
 	  array('tïın', 'tïıns'),
-    )
+    ),
+    'country_iso3' => 'KAZ',
 );

@@ -740,9 +740,9 @@ TEXT;
             }
         }
         if (!$passed) {
-            throw new Exception($this->_('Server does not meet Webasyst system requirements. Installer can not proceed with the installation unless all requirements are satisfied.'));
+            throw new Exception($this->_('The server does not meet Webasyst system requirements. The installer cannot proceed with the installation until all requirements are satisfied.'));
         }
-        $this->out($this->_('Server fully satisfies Webasyst system requirements.'));
+        $this->out($this->_('The server fully satisfies Webasyst system requirements.'));
     }
 
     protected function stepDatabase()
@@ -784,11 +784,11 @@ TEXT;
         $this->out(sprintf('  %s %s@%s%s ...', $this->_('Connecting to'), $db['user'], $db['host'], $db['port'] ? ':'.$db['port'] : ''));
         $link = @mysqli_connect($db['host'], $db['user'], $db['password'], '', $db['port'] ? (int)$db['port'] : 3306);
         if (!$link) {
-            throw new Exception(sprintf($this->_('Failed to connect to "%s" MySQL database server. (%s)'), $db['host'], '#'.mysqli_connect_errno().': '.mysqli_connect_error()));
+            throw new Exception(sprintf($this->_('Failed to connect to the “%s” MySQL database server. (%s)'), $db['host'], '#'.mysqli_connect_errno().': '.mysqli_connect_error()));
         }
         try {
             if (!@mysqli_select_db($link, $db['database'])) {
-                throw new Exception(sprintf($this->_('Failed to connect to the "%s" database. (%s)'), $db['database'], '#'.mysqli_errno($link).': '.mysqli_error($link)));
+                throw new Exception(sprintf($this->_('Failed to connect to the “%s” database. (%s)'), $db['database'], '#'.mysqli_errno($link).': '.mysqli_error($link)));
             }
             // remember the connection settings and the tables that already
             // exist: if the installation is interrupted, everything that
@@ -799,7 +799,7 @@ TEXT;
             if ($result = mysqli_query($link, 'SHOW TABLES LIKE "wa_app_settings"')) {
                 if (mysqli_num_rows($result)) {
                     if (empty($this->options['force'])) {
-                        throw new Exception(sprintf($this->_('Webasyst cannot be installed into "%s" database because this database already contains Webasyst tables. Please specify connection credentials for another MySQL database.'), $db['database']).($this->interactive ? '' : ' Use --force option to install anyway.'));
+                        throw new Exception(sprintf($this->_('Webasyst cannot be installed into the “%s” database because it already contains Webasyst tables. Please specify connection credentials for another database.'), $db['database']).($this->interactive ? '' : ' Use --force option to install anyway.'));
                     }
                     $this->out(sprintf('  [WARN] %s', $this->_('The database already contains Webasyst tables. Installation proceeds because the --force option is set.')));
                 }

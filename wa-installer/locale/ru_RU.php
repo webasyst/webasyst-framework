@@ -3,7 +3,7 @@ return array(
     'ru_RU'
     => 'Русский',
     'Webasyst Installer'
-    => 'Webasyst Installer',
+    => 'Установщик Webasyst',
     'Continue'
     => 'Продолжить',
     'System requirements'
@@ -16,42 +16,42 @@ return array(
     => 'Подключиться',
     'Retry'
     => 'Повторить',
-    'Webasyst Installer will deploy archive with Webasyst system files and apps in this folder.'
-    => 'Установщик развернет в этой папке архив с ядром Вебасиста и системными приложениями.',
+    'Webasyst Installer will deploy the archive with Webasyst system files and apps in this folder.'
+    => 'Установщик развернет в этой папке архив с ядром Webasyst и системными приложениями.',
     'Install Webasyst'
     => 'Установить Webasyst',
     'Web Server'
     => 'Сервер',
     'Host'
     => 'Сервер',
-    'Server fully satisfies Webasyst system requirements.'
-    => 'Сервер удовлетворяет системным требованиям для установки Вебасиста.',
-    'Server does not meet Webasyst system requirements. Installer can not proceed with the installation unless all requirements are satisfied.'
-    => 'Сервер не удовлетворяет требованиям установки Вебасиста. Продолжение установки будет возможно только после того, как все системные требования будут удовлетворены.',
+    'The server fully satisfies Webasyst system requirements.'
+    => 'Сервер удовлетворяет системным требованиям для установки Webasyst.',
+    'The server does not meet Webasyst system requirements. The installer cannot proceed with the installation until all requirements are satisfied.'
+    => 'Сервер не удовлетворяет требованиям установки Webasyst. Продолжение установки будет возможно только после того, как все системные требования будут удовлетворены.',
     'An error occurred while attempting to validate system requirements'
     => 'Произошла ошибка при проверке системных требований',
-    'All files successfully extracted. Click "Continue" button below.'
-    => 'Файлы успешно распакованы. Щелкните по кнопке «Продолжить».',
+    'All files successfully extracted. Click “Continue”.'
+    => 'Файлы успешно распакованы. Нажмите «Продолжить».',
 
     'An error occurred during the installation'
     => 'Произошла ошибка при установке',
-    'Failed to connect to the "%s" database. (%s)'
+    'Failed to connect to the “%s” database. (%s)'
     => 'Ошибка подключения к базе данных «%s». (%s)',
-    'Failed to connect to "%s" MySQL database server. (%s)'
-    => 'Ошибка подключения к серверу "%s" базы данных MySQL. (%s)',
+    'Failed to connect to the “%s” MySQL database server. (%s)'
+    => 'Ошибка подключения к серверу «%s» базы данных MySQL. (%s)',
 
     'MySQL database'
     => 'База данных MySQL',
-    'Enter connection credentials for the MySQL database which will be used by Webasyst to store system and application data.'
-    => 'Введите настройки подключения к базе данных MySQL, в которой Вебасист создаст таблицы для хранения своих данных и данных приложений.',
+    'Enter connection credentials for the MySQL database which will be used by Webasyst to store its data.'
+    => 'Введите настройки подключения к базе данных MySQL, в которой Webasyst создаст таблицы для хранения данных.',
     'User'
     => 'Пользователь',
     'Password'
     => 'Пароль',
     'Database Name'
     => 'Имя базы данных',
-    'Webasyst cannot be installed into "%s" database because this database already contains Webasyst tables. Please specify connection credentials for another MySQL database.'
-    => 'Установка в базу данных %s невозможна, так как в ней уже есть таблицы Вебасиста. Укажите настройки подключения к другой базе данных.',
+    'Webasyst cannot be installed into the “%s” database because it already contains Webasyst tables. Please specify connection credentials for another database.'
+    => 'Установка в базу данных «%s» невозможна, так как в ней уже есть таблицы Webasyst. Укажите настройки подключения к другой базе данных.',
     'The database already contains %d tables.'
     => 'База данных уже содержит %d таблиц.',
 
@@ -60,17 +60,15 @@ return array(
     'Installed!'
     => 'Установлено!',
     'Webasyst is installed and ready.'
-    => 'Вебасист установлен и готов для использования.',
-    'Remember this address. This is the address for logging into your Webasyst backend.'
-    => 'Запомните этот адрес — это адрес входа в ваш Вебасист.',
+    => 'Webasyst установлен и готов для использования.',
+    'Remember this address. It is used for logging in to your Webasyst backend.'
+    => 'Запомните этот адрес — он используется для входа в ваш Webasyst.',
     'Installation Guide'
     => 'Инструкции по установке',
     'install_guide_url'
     => 'https://developers.webasyst.ru/docs/installation/',
     'Extracting Webasyst archive...'
-    => 'Распаковка архива Вебасист...',
-    'Check available updates'
-    => 'Проверить обновления',
+    => 'Распаковка архива Webasyst...',
 
 
     'error'
@@ -94,9 +92,9 @@ return array(
     'update'
     => 'Завершение',
 
-    'Please install updates for the proper verification requirements'
-    => 'Загрузите последнюю версию Вебасиста с сайта webasyst.ru для корректной проверки системных требований',
-    'Unknown requirement case %s'
+    'Please install updates to verify system requirements correctly'
+    => 'Загрузите последнюю версию Webasyst с сайта webasyst.ru для корректной проверки системных требований',
+    'Unknown system requirement: %s'
     => 'Неизвестное системное требование "%s"',
 
     'PHP version'
@@ -157,14 +155,14 @@ return array(
     => 'Веб-сервер',
 
 
-        'Use friendly URLs'
+        'Friendly URLs supported'
     => 'Поддерживаются удобные для чтения адреса страниц, например, /page/1/',
-    'Check archives and files checksum'
-    => 'Проверка целостности архива с файлами установщика и приложениями Вебасиста',
+    'Checking archives and files checksum'
+    => 'Проверка целостности архива с файлами установщика и приложениями Webasyst',
     'Check folder rights for installation &amp; updates'
-    => 'Необходимый уровень прав доступа для установки Вебасиста и обновлений',
+    => 'Необходимый уровень прав доступа для установки Webasyst и обновлений',
     'Get updates information from update servers'
-    => 'Требуется для получения информации об обновлениях с сервера Вебасиста',
+    => 'Требуется для получения информации об обновлениях с сервера Webasyst',
     'Finalizing installation...'
     => 'Завершаем установку...',
     'String type functions'
@@ -180,7 +178,7 @@ return array(
     'Select locale'
     => 'Выберите язык',
     'Site domain (used in routing config and backend URL)'
-    => 'Домен сайта (используется в файле маршрутизации и в URL бэкенда)',
+    => 'Домен сайта (используется в файле маршрутизации и в URL бекенда)',
     'MySQL server host'
     => 'Сервер MySQL',
     'MySQL server port'
@@ -206,7 +204,7 @@ return array(
     'First user'
     => 'Первый пользователь',
     'Create the first backend user now? (Otherwise you will be able to do it by opening the backend in a browser)'
-    => 'Создать первого пользователя бэкенда сейчас? (Иначе это можно будет сделать, открыв бэкенд в браузере)',
+    => 'Создать первого пользователя бекенда сейчас? (Иначе это можно будет сделать, открыв бекенд в браузере)',
     'Login'
     => 'Логин',
     'Email'
@@ -216,7 +214,7 @@ return array(
     'Specified password is too long.'
     => 'Указанный пароль слишком длинный.',
     'Backend URL'
-    => 'Адрес бэкенда',
+    => 'Адрес бекенда',
     'Open %s in a browser to create the first user and finish the setup.'
     => 'Откройте %s в браузере, чтобы создать первого пользователя и завершить настройку.',
 );

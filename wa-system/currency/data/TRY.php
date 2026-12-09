@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         'kurus',
-    )
+    ),
+    'country_iso3' => 'TUR',
 );

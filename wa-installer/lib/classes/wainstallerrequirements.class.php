@@ -66,7 +66,7 @@ class waInstallerRequirements
         }
 
         $instance = self::getInstance();
-        if (!method_exists($instance, $method)) {
+        if (!method_exists($instance, $method) || $method === 'test') {
             $method = 'testDefault';
             $subject = $case;
         }
@@ -412,8 +412,8 @@ class waInstallerRequirements
     {
         $requirement['passed'] = empty($requirement['strict']);
         $requirement['note'] = false;
-        $requirement['warning'] = $this->wa_locale->_('Please install updates for the proper verification requirements');
-        self::setDefaultDescription($requirement, array('Unknown requirement case %s', htmlentities($subject, ENT_QUOTES, 'utf-8'), ''));
+        $requirement['warning'] = $this->wa_locale->_('Please install updates to verify system requirements correctly');
+        self::setDefaultDescription($requirement, array('Unknown system requirement: %s', htmlentities($subject, ENT_QUOTES, 'utf-8'), ''));
         return $requirement['passed'];
     }
 

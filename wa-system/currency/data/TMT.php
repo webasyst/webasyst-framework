@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         'tenge',
-    )
+    ),
+    'country_iso3' => 'TKM',
 );

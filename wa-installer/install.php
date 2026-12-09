@@ -169,9 +169,6 @@ switch ($step) {
         $extra = '';
         if (file_exists(dirname(__FILE__).'/../wa-sources/')) {
             $extra = <<<HTML
-<!--input type="checkbox" value="1" name="check_latest" id="check_latest">
-<label for="check_latest">{$wa_locale->_('Check available updates')}</label>
-<br><br-->
 <input type="hidden" value="0" name="check_latest">
 HTML;
         } else {
@@ -347,7 +344,7 @@ HTML;
     <div class="custom-mt-32">
         <input type="submit" value="{$wa_locale->_('Install Webasyst')}" class="button large rounded" id="wa-installer-submit">
     </div>
-    <p class="hint custom-mt-16">{$wa_locale->_('Webasyst Installer will deploy archive with Webasyst system files and apps in this folder.')}<br></p>
+    <p class="hint custom-mt-16">{$wa_locale->_('Webasyst Installer will deploy the archive with Webasyst system files and apps in this folder.')}<br></p>
     <div class="custom-mt-32">
         {$select_locale}
     </div>
@@ -445,7 +442,7 @@ HTML;
     <div class="content-header">
         <h1>{$wa_locale->_('Web Server')}&nbsp;<i class="icon16 yes"></i></h1>
         {$extra}
-        <p class="i-success">{$wa_locale->_('Server fully satisfies Webasyst system requirements.')}</p>
+        <p class="i-success">{$wa_locale->_('The server fully satisfies Webasyst system requirements.')}</p>
     </div>
     {$requirements_output}
 HTML;
@@ -454,7 +451,7 @@ HTML;
     <div class="content-header">
         <h1>{$wa_locale->_('Web Server')}&nbsp;<i class="icon16 no"></i></h1>
         {$extra}
-        <p class="i-error">{$wa_locale->_('Server does not meet Webasyst system requirements. Installer can not proceed with the installation unless all requirements are satisfied.')}</p>
+        <p class="i-error">{$wa_locale->_('The server does not meet Webasyst system requirements. The installer cannot proceed with the installation until all requirements are satisfied.')}</p>
     </div>
     {$requirements_output}
 HTML;
@@ -597,7 +594,7 @@ HTML;
             $content = <<<HTML
     <div class="content-header">
         <h1>{$wa_locale->_('Files')}&nbsp;<i class="icon16 yes"></i></h1>
-        <p class="i-success">{$wa_locale->_('All files successfully extracted. Click "Continue" button below.')}</p>
+        <p class="i-success">{$wa_locale->_('All files successfully extracted. Click “Continue”.')}</p>
     </div>
     <div class="i-log">{$log}</div>
 HTML;
@@ -685,7 +682,7 @@ HTACCESS;
                             }
                             if ($result = mysqli_query($link, 'SHOW TABLES LIKE "wa_app_settings"')) {
                                 if (mysqli_num_rows($result)) {
-                                    throw new Exception($wa_locale->_('Webasyst cannot be installed into "%s" database because this database already contains Webasyst tables. Please specify connection credentials for another MySQL database.',
+                                    throw new Exception($wa_locale->_('Webasyst cannot be installed into the “%s” database because it already contains Webasyst tables. Please specify connection credentials for another database.',
                                         $db_options['database']));
                                 }
                             } elseif ($result = mysqli_query($link, 'SHOW TABLES')) {
@@ -714,13 +711,13 @@ HTACCESS;
                         } else {
                             $error_text = mysqli_error($link);
                             $error_no = mysqli_errno($link);
-                            throw new Exception($wa_locale->_('Failed to connect to the "%s" database. (%s)', $db_options['database'], "#{$error_no}: {$error_text}"));
+                            throw new Exception($wa_locale->_('Failed to connect to the “%s” database. (%s)', $db_options['database'], "#{$error_no}: {$error_text}"));
                         }
 
                     } else {
                         $error_text = htmlentities(mysqli_connect_error(), ENT_QUOTES, 'utf-8');
                         $error_no = mysqli_connect_errno();
-                        throw new Exception($wa_locale->_('Failed to connect to "%s" MySQL database server. (%s)', $db_options['host'], "#{$error_no}: {$error_text}"));
+                        throw new Exception($wa_locale->_('Failed to connect to the “%s” MySQL database server. (%s)', $db_options['host'], "#{$error_no}: {$error_text}"));
                     }
                 } else {
                     if (!extension_loaded('mysql')) {
@@ -734,7 +731,7 @@ HTACCESS;
                                 throw new Exception('Class <b>waInstallerApps</b> not found');
                             }
                             if (mysql_query('SELECT 1 FROM `wa_app_settings` WHERE 0', $link)) {
-                                throw new Exception($wa_locale->_('Webasyst cannot be installed into "%s" database because this database already contains Webasyst tables. Please specify connection credentials for another MySQL database.',
+                                throw new Exception($wa_locale->_('Webasyst cannot be installed into the “%s” database because it already contains Webasyst tables. Please specify connection credentials for another database.',
                                     $db_options['database']));
                             } elseif ($result = mysql_query('SHOW TABLES', $link)) {
                                 if ($count = mysql_num_rows($result)) {
@@ -762,13 +759,13 @@ HTACCESS;
                         } else {
                             $error_text = mysql_error($link);
                             $error_no = mysql_errno($link);
-                            throw new Exception($wa_locale->_('Failed to connect to the "%s" database. (%s)', $db_options['database'], "#{$error_no}: {$error_text}"));
+                            throw new Exception($wa_locale->_('Failed to connect to the “%s” database. (%s)', $db_options['database'], "#{$error_no}: {$error_text}"));
                         }
 
                     } else {
                         $error_text = htmlentities(mysql_error(), ENT_QUOTES, 'utf-8');
                         $error_no = mysql_errno();
-                        throw new Exception($wa_locale->_('Failed to connect to "%s" MySQL database server. (%s)', $db_options['host'], "#{$error_no}: {$error_text}"));
+                        throw new Exception($wa_locale->_('Failed to connect to the “%s” MySQL database server. (%s)', $db_options['host'], "#{$error_no}: {$error_text}"));
                     }
                 }
             } catch (Exception $e) {
@@ -799,7 +796,7 @@ HTACCESS;
         $default_host_domain = htmlentities($default_host_domain, ENT_QUOTES, 'utf-8');
         $content = <<<HTML
 <h1>{$wa_locale->_('MySQL database')}</h1>
-<p>{$wa_locale->_('Enter connection credentials for the MySQL database which will be used by Webasyst to store system and application data.')}</p>
+<p>{$wa_locale->_('Enter connection credentials for the MySQL database which will be used by Webasyst to store its data.')}</p>
 {$error}
 
 <div class="fields form">
@@ -901,7 +898,7 @@ PHP;
     <p class="semibold">{$wa_locale->_('Webasyst is installed and ready.')}</p>
 
     <p class="custom-mt-48"><a id="redirect_url" href="//{$host}{$login_path}?lang={$lang}" class="large"><strong>{$url}://{$host}<span class="highlighted underline">{$login_path}</span></strong></a></p>
-    <p class="i-hint">{$wa_locale->_('Remember this address. This is the address for logging into your Webasyst backend.')}</p>
+    <p class="i-hint">{$wa_locale->_('Remember this address. It is used for logging in to your Webasyst backend.')}</p>
 
     <p id="redirect_message" class="custom-mt-32" style="display:none;">{$wa_locale->_('Finalizing installation...')} <i class="icon16 loading"></i></p>
     <p>{$warning}</p>

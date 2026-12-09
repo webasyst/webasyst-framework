@@ -62,13 +62,13 @@ return array(
         'strict'      => true,
     ),
     'server.mod_rewrite'            => array(
-        'description' => 'Use friendly URLs',
+        'description' => 'Friendly URLs supported',
         'strict'      => false,
         'config'      => 'mod_rewrite',
     ),
     'md5'                           => array(
         'subject'     => '*.tar.gz|*.php',
-        'description' => 'Check archives and files checksum',
+        'description' => 'Checking archives and files checksum',
         'strict'      => false,
         'silent'      => true,
         'allow_skip'  => true,

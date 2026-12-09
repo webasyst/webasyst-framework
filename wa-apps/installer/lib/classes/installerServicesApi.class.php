@@ -6,6 +6,7 @@ class installerServicesApi extends waWebasystIDApi
     const WS_MESSAGE_SERVICE = 'WS_MESSAGE';
     const EMAIL_MESSAGE_SERVICE = 'EMAIL';
     const SMS_SERVICE = 'SMS';
+    const SMS_CONFIG_SERVICE = 'SMSCONFIG';
     const CRON_SERVICE = 'CRON';
 
     private static $is_connected = null;
@@ -233,6 +234,21 @@ class installerServicesApi extends waWebasystIDApi
             'app_id' => $app_id,
             'context' => $context,
         ], waNet::METHOD_POST, ['request_format' => waNet::FORMAT_JSON]);
+    }
+
+    public function getSmsConfig()
+    {
+        return $this->serviceCall(self::SMS_CONFIG_SERVICE);
+    }
+
+    public function saveSmsConfig(array $countries)
+    {
+        return $this->serviceCall(
+            self::SMS_CONFIG_SERVICE,
+            ['countries' => array_values($countries)],
+            waNet::METHOD_PUT,
+            ['request_format' => waNet::FORMAT_JSON]
+        );
     }
 
     public function schedule($cron_expression,

@@ -12,5 +12,6 @@ return array(
     ),
     'frac_name' => array(
         array('sen', 'sens'),
-    )
+    ),
+    'country_iso3' => 'IDN',
 );

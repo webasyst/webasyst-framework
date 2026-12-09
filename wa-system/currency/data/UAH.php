@@ -11,5 +11,6 @@ return array(
     ),
     'frac_name' => array(
         array('kopiyka', 'kopiykas'),
-    )
+    ),
+    'country_iso3' => 'UKR',
 );
