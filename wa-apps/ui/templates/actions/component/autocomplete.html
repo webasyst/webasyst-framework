@@ -1,35 +1,276 @@
 {$_title = ".waAutocomplete()"}
 {$wa->title($_title)}
 
-{function name="_render" class="" id=""}
-    <input id="autocomplete-1" type="text" value="" class="long">
-    <script>
-        ( function($) {
-            $("#autocomplete-1").waAutocomplete({
-                source: ["aaaaa", "aaaaaaaa", "aaabbbbbb", "aaacccccc", "bbbbbb", "cccccc"]
-            });
-        })(jQuery);
-    </script>
+{function name="_render"}
+<label for="autocomplete-1">Скопируйте или введите текст <code>zzz</code>:</label>
+<input id="autocomplete-1" type="text" value="" class="long">
+<script>
+    ( function($) {
+        $("#autocomplete-1").waAutocomplete({
+            source: ["zzzzz", "zzzzzzzz", "zzzyyyyyy", "zzzxxxxxx", "yyyyyy", "xxxxxx"]
+        });
+    })(jQuery);
+</script>
+{/function}
+
+{function name="_render_objects"}
+<div class="state-with-inner-icon">
+    <label for="autocomplete-city">Введите город:</label>
+    <input id="autocomplete-city" type="text" class="long" autocomplete="off">
+</div>
+<input id="autocomplete-city-id" type="hidden" name="city_id">
+<p class="hint" id="autocomplete-city-result" aria-live="polite">Город не выбран.</p>
+<script>
+    ( function($) {
+        const $input = $("#autocomplete-city"),
+            $id = $("#autocomplete-city-id"),
+            $result = $("#autocomplete-city-result");
+
+        $input.on("input", function() {
+            // При ручном редактировании прежний идентификатор больше не подходит.
+            $id.val("");
+            $result.text("Город не выбран.");
+        }).waAutocomplete({
+            source: [
+                { label: "Москва", value: "Москва", id: 1 },
+                { label: "Санкт-Петербург", value: "Санкт-Петербург", id: 2 },
+                { label: "Самара", value: "Самара", id: 3 }
+            ],
+            minLength: 1,
+            delay: 0,
+            select: function(event, ui) {
+                $id.val(ui.item.id);
+                $result.text("Выбран город: " + ui.item.label + ", ID: " + ui.item.id);
+            }
+        });
+    })(jQuery);
+</script>
 {/function}
 
 <div class="u-component-page">
     <h1 class="u-page-title">{$_title|escape}</h1>
 
-    <blockquote class="small">Для работы компонента требуется подключение <code>wa-content/js/jquery-wa/<b>wa.js</b></code> — файла, в котором реализованы все базовые JS-компоненты Webasyst 2.</blockquote>
+    <p>Компонент показывает список результатов поиска при вводе текста (обычно в поля типа <code>&lt;input&gt;</code>) и позволяет выбрать в нём один из элементов мышью или клавиатурой.</p>
+    <p>Основа компонента — <em>jQuery UI Autocomplete</em>. Настройки и обработчики событий передаются при вызове метода <code>.waAutocomplete(options)</code>.</p>
 
-    <p>В основе компонента лежит jQuery UI Autocomplete.</p>
+    <h2>Подключение и инициализация</h2>
+    <p>Требуется подключение jQuery и <code>wa-content/js/jquery-wa/<b>wa.js</b></code> — файла базовых JavaScript-компонентов Webasyst 2.</p>
+    <pre class="prettyprint">&lt;script src="&#123;$wa_url&#125;wa-content/js/jquery/jquery-3.6.0.min.js"&gt;&lt;/script&gt;
+&lt;script src="&#123;$wa_url&#125;wa-content/js/jquery-wa/wa.js"&gt;&lt;/script&gt;</pre>
 
     <div class="line">
-        {_render class="" id="2"}
+        <h3>Пример</h3>
+        {_render}
+        <pre class="prettyprint">{_render|escape}</pre>
     </div>
 
-    <div class="line">
-        <pre class="prettyprint">{_render|escape class="" id="2"}</pre>
+    <h2>Основные настройки</h2>
+    <div class="table-scrollable">
+        <table class="zebra">
+            <thead>
+                <tr class="valign-top">
+                    <th>Настройка</th>
+                    <th>Тип</th>
+                    <th>Значение по умолчанию</th>
+                    <th>Назначение</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>source</strong></td>
+                    <td><code>Array</code>, <code>String</code> или <code>Function</code></td>
+                    <td>отсутствует</td>
+                    <td>Массив элементов, URL для получения JSON-ответа с сервера или функция, возвращающая массив элементов.</td>
+                </tr>
+                <tr>
+                    <td><strong>minLength</strong></td>
+                    <td><code>Number</code></td>
+                    <td><em>1</em></td>
+                    <td>Минимальная длина запроса. Значение <strong>0</strong> позволяет «искать» по пустой строке (например, показывать какой-то стандартный список элементов при обработке некоторого события).</td>
+                </tr>
+                <tr>
+                    <td><strong>delay</strong></td>
+                    <td><code>Number</code></td>
+                    <td><em>300</em></td>
+                    <td>Задержка в миллисекундах перед запуском поиска после ввода текста. Для использования локального массива (без обращения к серверу) полезно указать значение <strong>0</strong>.</td>
+                </tr>
+                <tr>
+                    <td><strong>autoFocus</strong></td>
+                    <td><code>Boolean</code></td>
+                    <td><code>false</code></td>
+                    <td>Нужно ли автоматически выделять первый элемент списка.</td>
+                </tr>
+                <tr>
+                    <td><strong>appendTo</strong></td>
+                    <td><code>String</code></td>
+                    <td><code>null</code></td>
+                    <td>Селектор контейнера для списка подсказок. По умолчанию используется ближайший предок поля с классом <code>ui-front</code> либо элемент <code>&lt;body&gt;</code>. Полезно использовать при размещении компонента внутри диалога <code>.waDialog()</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>position</strong></td>
+                    <td><code>Object</code></td>
+                    <td><code>{literal}{my: "left top", at: "left bottom", collision: "none"}{/literal}</code></td>
+                    <td>Положение списка относительно поля: параметры <em>jQuery UI Position</em>.</td>
+                </tr>
+                <tr>
+                    <td><strong>disabled</strong></td>
+                    <td><code>Boolean</code></td>
+                    <td><code>false</code></td>
+                    <td>Отключение отображения списка элементов — с сохранением возможности ввода текста.</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
+
+    <h2>Источники результатов поиска</h2>
+    <h3>Источник: локальный массив строк или объектов</h3>
+    <p><em>Массив строк</em> подходит, когда текст элемента и его программное значение совпадают.</p>
+    <p><em>Объекты</em> удобны, если текст и значения элементов должны различаться: <code>{literal}{label: "Москва", value: "Москва", id: 1}{/literal}</code>. Значение <code>label</code> отображается в списке элементов в виде текста, <code>value</code> подставляется в поле ввода при выборе элемента. Если задано либо только <code>label</code>, либо только <code>value</code>, то это значение используется в обоих местах.</p>
+    <p>Если у элемента есть дополнительные поля (например <code>id</code>), то они доступны в в обработчике выбора элемента в переменной <code>ui.item</code> (например, <code>ui.item.id</code>). Чтобы после выбора элемента использовать значение дополнительного поля, сохраните его, например, в скрытый <code>&lt;input&gt;</code> или другим способом.</p>
+    <p>Локальный массив результатов фильтруется по вхождению введённого текста без учёта регистра.</p>
+    <h4>Пример</h4>
+    <div class="line">
+        <p class="hint">Доступные города: <em>Москва</em>, <em>Санкт-Петербург</em>, <em>Самара</em>.</p>
+        {_render_objects}
+        <pre class="prettyprint">{_render_objects|escape}</pre>
+    </div>
+    <p>Если у родителя поля есть класс <code>state-with-inner-icon</code>, компонент добавляет визуальный индикатор на время поиска и скрывает его при получении ответа.</p>
+
+    <h3>Источник: URL</h3>
+    <p>Если в <code>source</code> указана строка, то по мере ввода текста выполняется <em>запрос</em> на этот URL с GET-параметром <code>term</code>, содержащим введённый текст. Сервер должен вернуть JSON-массив строк или объектов (см. описание выше в таблице).</p>
+    <p class="alert info">Обёртка ответа вида <code>{literal}{status: "ok", data: [...]}{/literal}</code> здесь не подходит: для её получения используйте источник в виде <em>функции</em>.</p>
+    <h4>Пример кода</h4>
+    <pre class="prettyprint">{literal}$("#city").waAutocomplete({
+    source: "/your-endpoint/",
+    minLength: 2,
+    delay: 300
+});{/literal}</pre>
+    <h4>Пример JSON-ответа</h4>
+    <pre class="prettyprint">{literal}[
+    { "label": "Москва", "value": "Москва", "id": 1 },
+    { "label": "Московский", "value": "Московский", "id": 2 }
+]{/literal}</pre>
+
+    <h3>Источник: функция</h3>
+    <p><em>Функция</em> удобна для использования дополнительных параметров запроса, преобразования ответа или организации собственного алгоритма поиска. Введённый текст доступен в переменной <code>request.<strong>term</strong></code>. Передайте массив найденных элементов в качестве аргумента в функцию <code>response (items)</code>; поиск должен выполняться вашим кодом.</p>
+    <p>Обязательно вызывайте <code>response([])</code> в случае ошибки, чтобы завершить процесс загрузки элементов.</p>
+    <pre class="prettyprint">{literal}$("#city").waAutocomplete({
+    minLength: 2,
+    source: function(request, response) {
+        $.getJSON("/your-endpoint/", { term: request.term, country: "ru" })
+            .done(function(result) {
+                // В этом примере сервер возвращает объект с массивом в поле data.
+                response(result.data);
+            })
+            .fail(function() {
+                response([]);
+            });
+    }
+});{/literal}</pre>
+
+    <h2>События</h2>
+    <p>Обработчики событий получают в качестве аргументов <code>event</code> (объект события) и <code>ui</code> (объект виджета). Переменная <code>this</code> в коде обработчиков содержит DOM-элемент поля поиска.</p>
+    <p>Подписка через jQuery использует префикс <code>autocomplete</code>:</p>
+    <pre class="prettyprint">$input.on("autocompleteselect", function(event, ui) {literal}{
+    ...
+}{/literal});</pre>
+    <h3>Список событий</h3>
+    <div class="table-scrollable">
+        <table class="zebra">
+            <thead>
+                <tr class="valign-top">
+                    <th>Событие</th>
+                    <th>Когда вызывается</th>
+                    <th>Какие данные доступны в обработчике</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>create</strong></td>
+                    <td>После создания виджета</td>
+                    <td>Для получения экземпляра внутри этого обработчика используйте <code>$(this).autocomplete("instance")</code>: обёртка <em>.waAutocomplete()</em> сохраняет свою ссылку после срабатывания <code>create</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>search</strong></td>
+                    <td>После проверки длины запроса и задержки — до обращения к источнику</td>
+                    <td>Введённый текст доступен в обработчике с помощью <code>$(this).val()</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>response</strong></td>
+                    <td>При получении результатов, в том числе пустых</td>
+                    <td><code>ui.content</code> содержит нормализованный массив результатов поиска.</td>
+                </tr>
+                <tr>
+                    <td class="nowrap"><strong>open</strong> / <strong>close</strong></td>
+                    <td>При раскрытии / скрытии списка</td>
+                    <td>Закрытие необязательно означает выбор элемента из списка.</td>
+                </tr>
+                <tr>
+                    <td><strong>focus</strong></td>
+                    <td>При выделении элемента списка</td>
+                    <td><code>ui.item</code> содержит данные выбранного элемента. Это событие не соответствует <em>выбору</em> элемента (см. описание события <code>select</code>).</td>
+                </tr>
+                <tr>
+                    <td><strong>select</strong></td>
+                    <td>При выборе элемента списка</td>
+                    <td><code>ui.item</code> содержит данные выбранного элемента. По умолчанию значение поля <code>ui.item.value</code> подставляется в поле поиска после выполнения обработчика. Верните в обработчике значение <code>false</code>, если нужно самостоятельно заполнить поле.</td>
+                </tr>
+                <tr>
+                    <td><strong>change</strong></td>
+                    <td>При потере фокуса, если значение поля изменилось</td>
+                    <td><code>ui.item</code> содержит данные выбранного элемента либо <code>null</code>, если текст введён в поле без выбора элемента списка.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="alert info">Изменение значения этим компонентом не гарантирует срабатывание стандартного события <code>change</code>. Для обработки <em>выбора элемента списка</em> используйте событие <code><strong>select</strong></code>, а для обработки <em>ручного редактирования</em> поля — событие <code><strong>input</strong></code>.</p>
+
+    <h2>Экземпляр и методы</h2>
+    <p>После инициализации компонента вызовы <code>$input.waAutocomplete("autocomplete")</code> и <code>$input.data("autocomplete")</code> возвращают его экземпляр для <em>первого элемента</em> в коллекции. Пока не загружены обязательные JavaScript-файлы компонента, эти вызовы возвращают <code>undefined</code>.</p>
+    <p>Строковые команды <em>jQuery UI</em> нужно вызывать через <code><strong>.autocomplete()</strong></code>, а не <code>.waAutocomplete()</code>.</p>
+    <p>В обработчике события <code>create</code> виджет с результатами поиска доступен через API <em>jQuery UI</em>. Например, некоторая кнопка может показывать элементы списка сразу, как только компонент инициализирован:</p>
+    <pre class="prettyprint">{literal}const $input = $("#city");
+const $button = $("#show-cities").prop("disabled", true);
+
+$input.waAutocomplete({
+    source: ["Москва", "Самара"],
+    minLength: 0,
+    create: function() {
+        const instance = $(this).autocomplete("instance");
+        $button.prop("disabled", false).on("click", function() {
+            $input.focus();
+            instance.search("");
+        });
+    }
+});
+
+// В обработчике действия пользователя после инициализации:
+$input.on("focus", function() {
+    const instance = $input.waAutocomplete("autocomplete");
+    if (instance) {
+        instance.option("delay", 0);
+    }
+});{/literal}</pre>
+    <ul>
+        <li><code class="bold">instance.search(value)</code> — запустить поиск; учитывает <code>minLength</code>; при вызове без аргумента используется текущий текст в поле.</li>
+        <li><code class="bold">instance.close()</code> — скрыть список результатов.</li>
+        <li><code class="bold">instance.option(name)</code> / <code class="bold">instance.option(name, value)</code> — прочитать / изменить настройку.</li>
+        <li><code class="bold">instance.enable()</code> / <code class="bold">instance.disable()</code> — включить / отключить отображение списка результатов.</li>
+        <li><code class="bold">instance.widget()</code> — получить jQuery-объект виджета.</li>
+        <li><code class="bold">instance.destroy()</code> — удалить виджет; если его нужно будет позже снова инициализировать с помощью <code>.waAutocomplete()</code>, также удалите сохранённую обёрткой ссылку: <code>$input.removeData("autocomplete")</code>.</li>
+    </ul>
+
+    <h2>Клавиатура</h2>
+    <ul>
+        <li><code>↑</code> / <code>↓</code> — перемещение по элементам открытого списка; если список ещё не открыт, то запускается поиск (при условии достижения минимальной длины текста).</li>
+        <li><code>Enter</code> — выбор выделенного элемента.</li>
+        <li><code>Tab</code> — выбор выделенного элемента и переход к следующему полю на странице.</li>
+        <li><code>Esc</code> — скрытие списка результатов.</li>
+    </ul>
+    <p class="alert">Дополнительные настройки, события и возможности оформления описаны в <a href="https://api.jqueryui.com/1.12/autocomplete/" target="_blank" rel="noopener noreferrer">полном API jQuery UI Autocomplete 1.12</a>.</p>
 
     <script>
         $.wa_ui.title.set({$_title|json_encode});
-
         if (typeof prettyPrint != 'undefined' && $.isFunction(prettyPrint)) {
             prettyPrint();
         }
