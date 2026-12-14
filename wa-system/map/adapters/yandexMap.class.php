@@ -242,10 +242,8 @@ HTML;
             );
         } else {
             $description = sprintf(
-                _ws(
-                    'Enable the <strong>paid</strong> version of the <strong>JavaScript API</strong> on the <a %s>Yandex developer dashboard</a> and copy the generated <strong>key</strong>.',
-                    'href="https://developer.tech.yandex.ru/" target="_blank"'
-                )
+                _ws('Enable the <strong>paid</strong> version of the <strong>JavaScript API</strong> on the <a %s>Yandex developer dashboard</a> and copy the generated <strong>key</strong>.'),
+                'href="https://developer.tech.yandex.ru/" target="_blank"'
             )
                 . '<br>'
                 . _ws('With the <strong>free</strong> version, instead of the map, only a link to the map will be displayed.');

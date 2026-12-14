@@ -131,6 +131,7 @@ class webasystSettingsEmailAction extends webasystSettingsViewAction
         $waid_balance_show_email_notice = !$is_show_connect && ifset($main_configs, 'default', 'type', '') !== 'wasender';
 
         $view = wa()->getView();
+        $waid_credentials = (new waWebasystIDClientManager())->getCredentials();
         $view->assign([
             'wa_total'          => ifset($messages_count, 0)
                                     + ifset($remaining_free_calls, 'total', 0) // min(array_values($remaining_free_calls) ?: [0])
@@ -141,6 +142,7 @@ class webasystSettingsEmailAction extends webasystSettingsViewAction
             'wa_current_ip'     => ifset($current_ip, ''),
             'wa_remaining_free_calls' => ifset($remaining_free_calls, []),
             'service'           => waServicesApi::EMAIL_MESSAGE_SERVICE,
+            'waid_services_client_id' => ifset($waid_credentials, 'client_id', ''),
             'is_show_connect'   => $is_show_connect,
             'waid_balance_show_email_notice' => $waid_balance_show_email_notice,
         ]);

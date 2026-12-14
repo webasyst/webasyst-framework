@@ -1,4 +1,4 @@
-{$providers = ['tbank', 'yookassa', 'vtb', 'empty']}
+{$providers = ['tbank', 'yookassa', 'tochka', 'vtb', 'empty']}
 {$img_path = "`$wa_static_url`wa-content/img/payment"}
 
 <script>
@@ -149,7 +149,7 @@
             Есть ли у вас аккаунт в Точке?
         </h5>
         <span class="small custom-px-4 custom-py-2">
-            Нужно подключить сервис «Расчёты по номинальному счёту» и метод генерации QR-кодов СБП (Cyclops v2).
+            Нужно подключить приём платежей по СБП и получить доступ к Tochka Open API.
         </span>
         <ul class="chips rounded custom-mb-0">
             <li class="small" data-account-exists="0">
@@ -263,7 +263,7 @@
     </div>
     <div data-step="2" data-provider="tochka" data-account-exists="1" style="display: none;">
         <h5 class="custom-mt-24">
-            Заполните данные площадки Cyclops в Точке
+            Заполните данные приложения Tochka Open API
         </h5>
         <div class="fields-group">
             {* сюда вставятся обязательные поля из таба "Точка" *}

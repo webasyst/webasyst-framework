@@ -20,8 +20,8 @@ class waPHPCaptcha extends waAbstractCaptcha
             "DroidSans.ttf"
         ),
         'width' => 120,
-        'height' => 40,
-        'font_size' => 25, // in pt
+        'height' => 42,
+        'font_size' => 30, // in pt
         'background' => array()
     );
 
@@ -71,7 +71,7 @@ class waPHPCaptcha extends waAbstractCaptcha
                 $template = $captcha_template;
             }
         }
-        
+
         return $view->fetch($template);
     }
 
@@ -156,11 +156,12 @@ class waPHPCaptcha extends waAbstractCaptcha
             $im = imagecreatefrompng ($data_path . $img_background);
         } else {
             $w = $this->options['width'];
-            $h = $this->options['height'];;
+            $h = $this->options['height'];
             $im = imagecreatetruecolor($w, $h);
             for ($i = 0; $i < $w; $i++) {
                 for ($j = 0; $j < $h; $j++) {
-                    $color = imagecolorallocate($im, rand(100, 255), rand(100, 255), rand(100, 255));
+                    // background noise
+                    $color = imagecolorallocate($im, rand(150, 255), rand(150, 255), rand(150, 255));
                     imagesetpixel($im, $i, $j, $color);
                 }
             }
@@ -169,26 +170,29 @@ class waPHPCaptcha extends waAbstractCaptcha
 
         for ($i=0; $i < $linenum; $i++)
         {
+            // strikethrough of characters
             $color = imagecolorallocate($im, rand(0, 150), rand(0, 100), rand(0, 150));
             imageline($im, rand(0, 20), rand(1, 50), rand(150, 180), rand(1, 50), $color);
         }
 
-        $ix = floor($this->options['font_size'] * 15 / 25);
+        $ix = floor($this->options['font_size'] * 17 / 25) - 1;
         $min_y = round($this->options['height'] * 0.75);
         $max_y = round($this->options['height'] * 0.88);
-        $x = rand(0, $ix);
+        $x = rand(-11, -1);
         for($i = 0; $i < strlen($code); $i++) {
             $x += $ix;
             $letter = substr($code, $i, 1);
             if (rand(0, 10) < 5) {
                 $letter = strtoupper($letter);
             }
-            $color = imagecolorallocate($im, rand(0, 150), rand(0, 150), rand(0, 150));
+            // text color
+            $color = imagecolorallocate($im, rand(0, 120), rand(0, 120), rand(0, 120));
             imagettftext($im, $font_size, rand(-10, 10), $x, rand($min_y, $max_y), $color, $data_path.$font, $letter);
         }
 
         for ($i=0; $i<$linenum; $i++)
         {
+            // strikethrough of characters
             $color = imagecolorallocate($im, rand(0, 255), rand(0, 200), rand(0, 255));
             imageline($im, rand(0, 20), rand(1, $this->options['height']), rand(150, $this->options['width']), rand(1, $this->options['height']), $color);
         }

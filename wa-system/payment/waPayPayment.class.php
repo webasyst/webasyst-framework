@@ -67,7 +67,7 @@ class waPayPayment extends waPayment implements waIPayment, waIPaymentMultipleOp
                     'options'      => [
                         ['value' => 'tbank', 'title' => 'Т-Банк'],
                         ['value' => 'yookassa', 'title' => 'ЮКасса'],
-//                        ['value' => 'tochka', 'title' => 'Точка'],
+                        ['value' => 'tochka', 'title' => 'Точка (бета)'],
                         ['value' => 'vtb', 'title' => 'ВТБ (бета)'],
 //                        ['value' => 'alfa', 'title' => 'Альфа-Банк'],
 //                        ['value' => 'sber', 'title' => 'Сбербанк'],
@@ -222,26 +222,6 @@ HTML
                     'control_type' => waHtmlControl::CHECKBOX,
                     'class'        => ['field-provider-specific', 'provider-yookassa'],
                 ],
-                'wa_callback_url' => [
-                    'value'       => '',
-                    'title'       => 'HTTP-уведомления',
-                    'description' => 'URL для уведомлений.<br><strong>Скопируйте и сохраните этот адрес в личном кабинете на сайте «ЮKassa».</strong>',
-                    'class'        => ['long', 'field-provider-specific', 'provider-yookassa'],
-                    'control_type' => waHtmlControl::INPUT,
-                ],
-                'wa_callback_url_help' => [
-                    'value'        => '',
-                    'title'        => 'Входящие уведомления',
-                    'description'  => '<p>Отметьте эти события в личном кабинете на сайте «ЮKassa», чтобы автоматически получать актуальную информацию о состоянии платежей:<p>
-                        <ul>
-                            <li><code>payment.succeeded</code> — платеж перешел в статус <i>succeeded</i>
-                            <li><code>payment.waiting_for_capture</code> — платеж перешел в статус <i>waiting_for_capture</i>
-                            <li><code>payment.canceled</code> — платеж перешел в статус <i>canceled</i>
-                            <li><code>refund.succeeded</code> — возврат перешел в статус <i>succeeded</i>
-                        </ul>',
-                    'control_type' => waHtmlControl::HELP,
-                    'class'        => ['field-provider-specific', 'provider-yookassa'],
-                ],
 
                 //
                 // Fields for provider='tbank'
@@ -392,68 +372,33 @@ HTML
                 //
                 // Fields for provider='tochka'
                 //
-                'tochka_cyclops_private_key' => [
+                'tochka_oauth_client_id' => [
                     'value'        => '',
-                    'title'        => 'Приватный ключ',
-                    'description'  => 'Приватный RSA-ключ в формате PEM для подписи запросов Cyclops.',
-                    'control_type' => waHtmlControl::TEXTAREA,
-                    'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
-                ],
-                'tochka_cyclops_thumbprint' => [
-                    'value'        => '',
-                    'title'        => 'Отпечаток ключа',
-                    'description'  => 'Отпечаток ключа для заголовка <code>sign-thumbprint</code> (hex без двоеточий).',
+                    'title'        => 'Client ID',
+                    'description'  => 'Идентификатор приложения Tochka Open API (раздел «Интеграции и API»).',
                     'control_type' => waHtmlControl::INPUT,
                     'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
                 ],
-                'tochka_cyclops_system' => [
+                'tochka_oauth_client_secret' => [
                     'value'        => '',
-                    'title'        => 'Идентификатор площадки',
-                    'description'  => 'Идентификатор площадки для заголовка <code>sign-system</code>.',
+                    'title'        => 'Client Secret',
+                    'description'  => 'Секрет приложения Tochka Open API.',
+                    'control_type' => waHtmlControl::PASSWORD,
+                    'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
+                ],
+                'tochka_merchant_id' => [
+                    'value'        => '',
+                    'title'        => 'Merchant ID',
+                    'description'  => 'Идентификатор торговой точки СБП в Точке.',
                     'control_type' => waHtmlControl::INPUT,
                     'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
                 ],
-                'tochka_cyclops_nominal_code' => [
+                'tochka_account_id' => [
                     'value'        => '',
-                    'title'        => 'Номер номинального счёта',
-                    'description'  => '20 цифр. Необязателен: если не указан, используется счёт по умолчанию.',
+                    'title'        => 'Account ID',
+                    'description'  => 'Идентификатор счёта для зачисления платежей СБП.',
                     'control_type' => waHtmlControl::INPUT,
-                    'class'        => ['field-provider-specific', 'provider-tochka'],
-                ],
-                'tochka_cyclops_nominal_bic' => [
-                    'value'        => '',
-                    'title'        => 'БИК номинального счёта',
-                    'description'  => '9 цифр. Необязателен.',
-                    'control_type' => waHtmlControl::INPUT,
-                    'class'        => ['field-provider-specific', 'provider-tochka'],
-                ],
-                'tochka_cyclops_merchant_id' => [
-                    'value'        => '',
-                    'title'        => 'Идентификатор мерчанта',
-                    'description'  => 'Необязательный параметр <code>merchant_id</code> метода генерации QR-кода.',
-                    'control_type' => waHtmlControl::INPUT,
-                    'class'        => ['field-provider-specific', 'provider-tochka'],
-                ],
-                'tochka_cyclops_qr_width' => [
-                    'value'        => '300',
-                    'title'        => 'Ширина QR-кода',
-                    'description'  => 'От 1 до 1500 пикселей. По умолчанию <code>300</code>.',
-                    'control_type' => waHtmlControl::INPUT,
-                    'class'        => ['field-provider-specific', 'provider-tochka'],
-                ],
-                'tochka_cyclops_qr_height' => [
-                    'value'        => '300',
-                    'title'        => 'Высота QR-кода',
-                    'description'  => 'От 1 до 1500 пикселей. По умолчанию <code>300</code>.',
-                    'control_type' => waHtmlControl::INPUT,
-                    'class'        => ['field-provider-specific', 'provider-tochka'],
-                ],
-                'tochka_redirect_ttl' => [
-                    'value'        => '1440',
-                    'title'        => 'Время жизни QR-кода',
-                    'description'  => 'Локальный TTL для проверки статуса. По умолчанию <code>1440</code> минут (24 часа).',
-                    'control_type' => waHtmlControl::INPUT,
-                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                    'class'        => ['field-provider-specific', 'provider-tochka', 'required'],
                 ],
                 'tochka_fee_percent' => [
                     'value'        => '0',
@@ -462,10 +407,17 @@ HTML
                     'control_type' => waHtmlControl::INPUT,
                     'class'        => ['field-provider-specific', 'provider-tochka'],
                 ],
+                'tochka_verify_ssl' => [
+                    'value'        => '',
+                    'title'        => 'Проверять TLS-сертификат',
+                    'description'  => 'Проверять TLS-сертификат Tochka Open API.',
+                    'control_type' => waHtmlControl::CHECKBOX,
+                    'class'        => ['field-provider-specific', 'provider-tochka'],
+                ],
                 'tochka_test_mode' => [
                     'value'        => '',
                     'title'        => 'Тестовый режим',
-                    'description'  => 'Переключает запросы на тестовый слой <code>pre.tochka.com</code> и включает подробное логирование.',
+                    'description'  => 'Использовать песочницу.',
                     'control_type' => waHtmlControl::CHECKBOX,
                     'class'        => ['field-provider-specific', 'provider-tochka'],
                 ],
@@ -787,6 +739,27 @@ HTML
                     'class'        => ['field-provider-specific', 'provider-sber'],
                 ],
 
+                'wa_callback_url' => [
+                    'value'       => '',
+                    'title'       => 'HTTP-уведомления',
+                    'description' => 'URL для уведомлений.<br><strong>Скопируйте и сохраните этот адрес в личном кабинете платёжной системы.</strong>',
+                    'class'        => ['long', 'field-provider-specific', 'provider-yookassa', 'provider-vtb'],
+                    'control_type' => waHtmlControl::INPUT,
+                ],
+                'wa_callback_url_help' => [
+                    'value'        => '',
+                    'title'        => 'Входящие уведомления',
+                    'description'  => '<p>Отметьте эти события в личном кабинете на сайте «ЮKassa», чтобы автоматически получать актуальную информацию о состоянии платежей:<p>
+                        <ul>
+                            <li><code>payment.succeeded</code> — платеж перешел в статус <i>succeeded</i>
+                            <li><code>payment.waiting_for_capture</code> — платеж перешел в статус <i>waiting_for_capture</i>
+                            <li><code>payment.canceled</code> — платеж перешел в статус <i>canceled</i>
+                            <li><code>refund.succeeded</code> — возврат перешел в статус <i>succeeded</i>
+                        </ul>',
+                    'control_type' => waHtmlControl::HELP,
+                    'class'        => ['field-provider-specific', 'provider-yookassa'],
+                ],
+
                 //
                 // Fields for provider='empty'
                 //
@@ -826,6 +799,14 @@ HTML
                 $this->config['wa_callback_url_help']
             );
         }
+
+        if (!SystemConfig::isDebug()) {
+            unset(
+                $this->config['tochka_test_mode'],
+                $this->config['vtb_test_mode']
+            );
+        }
+
         $fields_html = parent::getSettingsHTML($params);
 
         $view = wa('webasyst')->getView();
@@ -923,16 +904,12 @@ HTML
                 break;
             case 'tochka':
                 $defaults = [
-                    'tochka_cyclops_private_key' => '',
-                    'tochka_cyclops_thumbprint' => '',
-                    'tochka_cyclops_system' => '',
-                    'tochka_cyclops_nominal_code' => '',
-                    'tochka_cyclops_nominal_bic' => '',
-                    'tochka_cyclops_merchant_id' => '',
-                    'tochka_cyclops_qr_width' => '300',
-                    'tochka_cyclops_qr_height' => '300',
-                    'tochka_redirect_ttl' => '1440',
+                    'tochka_oauth_client_id' => '',
+                    'tochka_oauth_client_secret' => '',
+                    'tochka_merchant_id' => '',
+                    'tochka_account_id' => '',
                     'tochka_fee_percent' => '0',
+                    'tochka_verify_ssl' => 0,
                     'tochka_test_mode' => 0,
                 ];
                 $api_save_request = [
