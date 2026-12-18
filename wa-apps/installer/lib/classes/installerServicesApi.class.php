@@ -407,6 +407,11 @@ class installerServicesApi extends waWebasystIDApi
         return self::$user_token;
     }
 
+    public function getApiUrl($method)
+    {
+        return $this->provider->getApiUrl($method);
+    }
+
     private function getToken($use_system_token, $force_refresh = false)
     {
         return $use_system_token ?

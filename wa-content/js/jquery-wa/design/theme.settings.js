@@ -124,6 +124,8 @@ var WAThemeSettings = ( function($) {
         //
         that.initSettingsControl();
         //
+        that.initBlocksControl();
+        //
         that.initScrollToTopButton();
         //
         that.initOtherDataBlocks();
@@ -1710,6 +1712,615 @@ var WAThemeSettings = ( function($) {
         that.$form.find(".image-scale-control").each(initImageScale);
     };
 
+    WAThemeSettings.prototype.initBlocksControl = function () {
+        const that = this;
+        const $controls = that.$form.find('.js-theme-blocks-control');
+        if (!$controls.length) {
+            return;
+        }
+
+        const ensureSortable = () => {
+            if (typeof Sortable !== 'undefined') {
+                return $.Deferred().resolve().promise();
+            }
+            return $.ajax({
+                cache: true,
+                dataType: 'script',
+                url: `${that.wa_url}wa-content/js/sortable/sortable.min.js`
+            });
+        };
+
+        const markDirty = () => {
+            that.$button.removeClass('green').addClass('yellow');
+        };
+
+        const createEmptyOptions = () => {
+            return $('<div class="hint">').text(that.locales.no_options_available);
+        };
+
+        const forEachOptions = (options, callback) => {
+            if (Array.isArray(options)) {
+                options.forEach(opt => callback([opt.name ?? opt.value, opt.value]));
+                return;
+            }
+            for (const [optVal, optLabel] of Object.entries(options || {})) {
+                const label = typeof optLabel === 'object' ? (optLabel.name || optVal) : optLabel;
+                callback([label, optVal]);
+            }
+        };
+
+        const createCheckbox = ({ sVar, isChecked = false, value = '1', preventDefault = false, id = null, label = null } = {}) => {
+            const $label = $('<label>').attr('for', id);
+            const $cbWrap = $('<span class="wa-checkbox">');
+            const $cb = $('<input type="checkbox">')
+                .toggleClass('js-block-setting-input', !preventDefault)
+                .attr('data-var', sVar)
+                .prop('checked', isChecked);
+
+            if (value !== null) $cb.prop('value', value);
+            if (id !== null) $cb.attr('id', id);
+
+            $cbWrap.append($cb, '<span><span class="icon"><i class="fas fa-check"></i></span></span>');
+            $label.append($cbWrap);
+            if (label !== null) $label.append($('<span>').text(label));
+            return $label;
+        };
+
+        const createCheckboxListControl = (inputId, sVar, sDef, value) => {
+            const $checkbox_list = $('<div class="js-block-setting-input wa-theme-checkbox-list break-word">');
+            $checkbox_list.attr('data-var', sVar);
+            $checkbox_list.prop('value', value || '');
+
+            const options = sDef.options || [];
+            const values = value ? String(value).split(',').filter(Boolean) : [];
+
+            const appendCheckbox = ([label, value]) => {
+                const isChecked = values.includes(String(value));
+                const $checkbox = createCheckbox({
+                    sVar,
+                    isChecked,
+                    label,
+                    value,
+                    id: `${inputId}-${value}`,
+                    preventDefault: true,
+                });
+                $checkbox_list.append($checkbox);
+            };
+
+            if (Object.keys(options).length) {
+                forEachOptions(options, appendCheckbox);
+                const $checkboxes = $checkbox_list.find(':checkbox');
+                $checkboxes.off('change').on('change', () => {
+                    const ids = $.map($checkboxes.filter((_,el) => el.checked), (el) => el.value).join(',');
+                    $checkbox_list.prop('value', ids).change();
+                });
+            } else {
+                $checkbox_list.append(createEmptyOptions());
+            }
+            return $checkbox_list;
+        };
+
+        const renderBlockSettingField = (instanceId, sVar, sDef, value, themeUrl) => {
+            const type = sDef.control_type || 'text';
+            if (type === 'group_divider') {
+                return $('<h6 class="custom-mt-12 custom-mb-8">').text(sDef.name || sVar);
+            }
+            if (type === 'paragraph') {
+                return $('<div class="hint custom-my-8">').html(sDef.name || '');
+            }
+
+            const $field = $('<div class="field">');
+            if (sDef.invisible) {
+                $field.addClass('invisible-setting');
+            }
+            const $name = $('<div class="name">');
+            const inputId = `wa-block-${instanceId}-${sVar}`;
+            if (type === 'checkbox') {
+                $name.append($('<label>').attr('for', inputId).text(sDef.name || sVar));
+            } else {
+                $name.append($('<span>').text(sDef.name || sVar));
+            }
+            if (sDef.tooltip) {
+                $name.append(
+                    $('<span class="custom-ml-4">')
+                        .attr('data-wa-tooltip-content', sDef.tooltip)
+                        .append('<i class="fas fa-info-circle fa-xs"></i>')
+                );
+            }
+
+            const $value = $('<div class="value">');
+            const val = (value !== null && typeof value !== 'undefined') ? String(value) : String(sDef.value || '');
+
+            if (type === 'select') {
+                const $selectWrap = $('<div class="wa-select small">');
+                const $select = $('<select class="js-block-setting-input text-ellipsis">').attr('data-var', sVar);
+                let hasValue = false;
+                forEachOptions(sDef.options, ([label, value]) => {
+                    if (String(value) === val) {
+                        hasValue = true;
+                    }
+                    const opt = new Option(label, value);
+                    if (sDef.options_source && value === '') {
+                        opt.disabled = true;
+                    }
+                    $select.append(opt);
+                });
+                if (hasValue) {
+                    $select.val(val);
+                } else if ($select[0].options.length) {
+                    $select[0].selectedIndex = 0;
+                }
+                $value.append($selectWrap.append($select));
+            } else if (type === 'radio') {
+                const radioName = `wa_block_radio_${instanceId}_${sVar}`;
+                for (const [optVal, optData] of Object.entries(sDef.options || {})) {
+                    const optName = typeof optData === 'object' ? (optData.name || optVal) : optData;
+                    const optDesc = typeof optData === 'object' ? (optData.description || '') : '';
+                    const $label = $('<label class="custom-mb-8">').addClass(optDesc ? '' : 'custom-mr-16');
+                    const $radioWrap = $('<span class="wa-radio">');
+                    const $radio = $('<input type="radio" class="js-block-setting-input">')
+                        .attr('name', radioName)
+                        .attr('data-var', sVar)
+                        .val(optVal)
+                        .prop('checked', val === String(optVal));
+                    $radioWrap.append($radio, '<span></span>');
+                    $label.append($radioWrap, ' ', document.createTextNode(optName));
+                    if (optDesc) {
+                        $label.append($('<p class="hint custom-mb-8">').html(optDesc));
+                    }
+                    $value.append($label);
+                };
+            } else if (type === 'checkbox') {
+                const isChecked = val === '1' || val === 'true' || val === 'on';
+                const $checkbox = createCheckbox({ id: inputId, sVar, isChecked });
+                $value.append($checkbox);
+            } else if (type === 'color' || type === 'color_select') {
+                if (type === 'color_select') {
+                    const $ul = $('<ul class="wa-theme-color-select js-theme-color-select custom-m-0 custom-p-16 flexbox wrap space-16 middle">');
+                    const optionKeys = Object.keys(sDef.options || {});
+                    for (const [optColor, optLabel] of Object.entries(sDef.options || {})) {
+                        const title = typeof optLabel === 'object' ? (optLabel.name || optColor) : (optLabel || optColor);
+                        $ul.append(
+                            $('<li class="custom-m-0">')
+                                .toggleClass('selected', val === optColor)
+                                .attr('data-value', optColor)
+                                .attr('title', title)
+                                .css('--wa-theme-color', optColor)
+                        );
+                    };
+                    const isCustom = !optionKeys.includes(val);
+                    $ul.append(
+                        $('<li class="custom-m-0" data-picker>')
+                            .toggleClass('selected', isCustom)
+                            .attr('data-value', val)
+                            .append('<i class="fas fa-eye-dropper"></i>')
+                    );
+                    const $pickerWrap = $('<div class="color-picker">').toggle(isCustom);
+                    const $colorInput = $('<input class="color small js-block-setting-input" type="text">')
+                        .attr('data-var', sVar)
+                        .val(val);
+                    $value.append($ul, $pickerWrap.append($colorInput));
+                } else {
+                    const $colorInput = $('<input class="color small js-block-setting-input" type="text">')
+                        .attr('data-var', sVar)
+                        .val(val);
+                    $value.append($colorInput);
+                }
+            } else if (type === 'image_select') {
+                const $ul = $('<ul class="wa-theme-image-select thumbs">');
+                forEachOptions(sDef.options, ([, imgPath]) => {
+                    $ul.append(
+                        $('<li>')
+                            .toggleClass('selected', val === imgPath)
+                            .attr('data-value', imgPath)
+                            .append($('<a href="#" class="transparent-sprite">').append($('<img>').attr('src', `${themeUrl}${imgPath}`)))
+                    );
+                });
+                const $hidden = $('<input type="hidden" class="js-block-setting-input">')
+                    .attr('data-var', sVar)
+                    .val(val);
+                $value.append($ul, $hidden);
+            } else if (type === 'textarea') {
+                const $textarea = $('<textarea class="width-100 small js-block-setting-input" rows="4">')
+                    .attr('data-var', sVar)
+                    .val(val);
+                $value.append($textarea);
+            } else if (type === 'checkbox_list') {
+                $value.append(createCheckboxListControl(inputId, sVar, sDef, val));
+            } else {
+                const $input = $('<input type="text" class="longer flexible small js-block-setting-input">')
+                    .attr('data-var', sVar)
+                    .val(val);
+                $value.append($input);
+            }
+
+            if (sDef.description) {
+                $value.append($('<div class="hint">').html(sDef.description));
+            }
+            return $field.append($name, $value);
+        };
+
+        const initCardWidgets = ($card) => {
+            if ($card.find('[data-wa-tooltip-content]').length && typeof $.fn.waTooltip === 'function') {
+                $card.find('[data-wa-tooltip-content]').waTooltip();
+            }
+
+            $card.find('.js-theme-color-select').on('click', 'li', function () {
+                const $li = $(this);
+                const $valueWrap = $li.closest('.value');
+                const colorVal = $li.data('value');
+                const $pickerBlock = $valueWrap.find('.color-picker');
+                if ($li.attr('data-picker') === '') {
+                    $pickerBlock.slideToggle(200);
+                } else {
+                    $pickerBlock.slideUp(200);
+                }
+                $li.addClass('selected').siblings().removeClass('selected');
+                $valueWrap.find('input.color').val(colorVal).trigger('change');
+            });
+
+            $card.find('.color').each(function () {
+                const $input = $(this);
+                if (!$.farbtastic) {
+                    return;
+                }
+                const currentVal = $input.val() || '#000000';
+                const $replacer = $('<span class="color-replacer icon">')
+                    .css('color', currentVal.startsWith('#') ? currentVal : '#' + currentVal)
+                    .append('<i class="fas fa-circle fa-2x"></i>')
+                    .insertAfter($input);
+                const $picker = $('<div style="display:none;" class="color-picker"></div>').insertAfter($replacer);
+                let timerId = null;
+                const farbtastic = $.farbtastic($picker, function (color) {
+                    $replacer.css('color', color);
+                    $input.val(color);
+                    if (timerId) {
+                        clearTimeout(timerId);
+                    }
+                    timerId = setTimeout(function () {
+                        $input.trigger('change');
+                    }, 90);
+                });
+                farbtastic.setColor(currentVal.startsWith('#') ? currentVal : '#' + currentVal);
+                $replacer.on('click', function () {
+                    $picker.slideToggle(200);
+                    return false;
+                });
+                $input.on('keydown change', function () {
+                    if (timerId) {
+                        clearTimeout(timerId);
+                    }
+                    timerId = setTimeout(function () {
+                        farbtastic.setColor($input.val());
+                    }, 90);
+                });
+            });
+
+            $card.find('.wa-theme-image-select').on('click', 'a', function (e) {
+                e.preventDefault();
+                const $li = $(this).parent();
+                const $ul = $li.parent();
+                $ul.find('li.selected').removeClass('selected');
+                $li.addClass('selected');
+                $ul.next('input.js-block-setting-input').val($li.data('value')).trigger('change');
+            });
+        };
+
+        $controls.each(function () {
+            const $control = $(this);
+            const $hiddenInput = $control.find('.js-theme-blocks-value').first();
+            const $list = $control.find('.js-blocks-list').first();
+            const $emptyHint = $control.find('.js-blocks-empty').first();
+            const $addDropdown = $control.find('.js-blocks-add-dropdown').first();
+            const $addMenu = $control.find('.js-blocks-add-menu').first();
+            const themeUrl = $control.data('themeUrl') || '';
+
+            let blocksConfig = $control.data('blocksConfig');
+            if (typeof blocksConfig === 'string') {
+                try {
+                    blocksConfig = JSON.parse(blocksConfig);
+                } catch (e) {
+                    blocksConfig = {};
+                }
+            }
+            blocksConfig = blocksConfig || {};
+
+            let savedItems = [];
+            try {
+                savedItems = JSON.parse($hiddenInput.val() || '[]');
+            } catch (e) {
+                savedItems = [];
+            }
+            if (!Array.isArray(savedItems)) {
+                savedItems = [];
+            }
+
+            const collectItems = () => {
+                const items = [];
+                $list.children('.wa-theme-block-card').each(function () {
+                    const $card = $(this);
+                    const state = $card.data('blockState');
+                    if (state) {
+                        items.push({
+                            id: state.id,
+                            type: state.type,
+                            settings: $.extend({}, state.settings)
+                        });
+                    }
+                });
+                return items;
+            };
+
+            let sortableInstance = null;
+            const syncControlsState = () => {
+                const items = collectItems();
+                const count = items.length;
+                $emptyHint.toggle(count === 0);
+
+                const typeCounts = {};
+                items.forEach((item) => {
+                    typeCounts[item.type] = (typeCounts[item.type] || 0) + 1;
+                });
+
+                $addMenu.find('.js-blocks-add-item').each(function () {
+                    const $link = $(this);
+                    const blockType = $link.data('blockType');
+                    const max = blocksConfig[blockType] && blocksConfig[blockType].max ? parseInt(blocksConfig[blockType].max, 10) : 0;
+                    const isLimitReached = max > 0 && (typeCounts[blockType] || 0) >= max;
+                    $link.toggleClass('is-disabled', isLimitReached);
+                    $link.closest('li').toggleClass('disabled', isLimitReached);
+                });
+
+                const sortEnabled = count > 1;
+                $list.find('.js-sort-handle').toggleClass('is-disabled', !sortEnabled);
+                if (sortableInstance) {
+                    sortableInstance.option('disabled', !sortEnabled);
+                }
+            };
+
+            const syncValue = (dirty = true) => {
+                const items = collectItems();
+                $hiddenInput.val(JSON.stringify(items));
+                syncControlsState();
+                if (dirty) {
+                    markDirty();
+                }
+            };
+            $control.data('syncBlocksValue', syncValue);
+
+            const toggleCardBody = ($card, show) => {
+                const $body = $card.find('.js-block-body').first();
+                const $editBtn = $card.find('.js-edit-link').first();
+                const $collapseBtn = $card.find('.js-cancel-edit-link').first();
+                if (show) {
+                    $body.stop(true, true).slideDown(200);
+                    $editBtn.hide();
+                    $collapseBtn.show();
+                } else {
+                    $body.stop(true, true).slideUp(200);
+                    $collapseBtn.hide();
+                    $editBtn.show();
+                }
+            };
+
+            const addCard = (item, expandOnCreate = false) => {
+                const blockDef = blocksConfig[item.type] || null;
+                const state = {
+                    id: item.id || ('b_' + Math.random().toString(36).slice(2, 8)),
+                    type: item.type,
+                    settings: { ...item.settings }
+                };
+
+                const hasEditableSettings = !!(blockDef && blockDef.settings && $.map(blockDef.settings, function (sDef) {
+                    return (sDef.control_type !== 'group_divider' && sDef.control_type !== 'paragraph') ? sDef : null;
+                }).length);
+
+                const $card = $('<div class="wa-theme-block-card">');
+                $card.data('blockState', state);
+
+                const $headerRow = $('<div class="flexbox full-width middle space-8">');
+                const $handle = $('<span class="js-sort-handle text-light-gray">')
+                    .attr('title', that.locale.sort || 'Sort')
+                    .append('<i class="fas fa-grip-vertical"></i>');
+
+                const iconClass = blockDef && blockDef.icon_class ? blockDef.icon_class : 'fas fa-cube';
+                const titleText = blockDef ? (blockDef.name || item.type) : `${that.locale.unknown_block || 'Unknown block'}: ${item.type}`;
+                const $titleWrap = $('<div class="wide flexbox middle wrap">');
+                const $title = $('<h5 class="wa-theme-block-title">')
+                    .append($('<i>').addClass(iconClass + ' text-gray custom-mr-8'))
+                    .append($('<span>').text(titleText));
+
+                $titleWrap.append($title);
+
+                const $actions = $('<div class="flexbox middle space-8">');
+
+                if (hasEditableSettings) {
+                    $actions.append(
+                        $('<a class="button rounded smaller light-gray js-edit-link" href="javascript:void(0);">')
+                            .append('<i class="fas fa-pencil-alt text-blue"></i> ')
+                            .append($('<span class="desktop-and-tablet-only">').text(that.locale.edit || 'Edit')),
+                        $('<a class="button rounded smaller light-gray js-cancel-edit-link" href="javascript:void(0);" style="display: none;">')
+                            .text(that.locale.collapse || 'Collapse')
+                    );
+                }
+
+                $actions.append(
+                    $('<a class="button rounded smaller light-gray js-delete-link" href="javascript:void(0);">')
+                        .append('<i class="fas fa-trash-alt text-red"></i> ')
+                        .append($('<span class="desktop-and-tablet-only">').text(that.locale.delete || 'Delete'))
+                );
+
+                $headerRow.append($handle, $titleWrap, $actions);
+                $card.append($headerRow);
+
+                if (hasEditableSettings) {
+                    const $body = $('<div class="wa-theme-block-body js-block-body">').hide();
+                    if (blockDef.description) {
+                        $body.append($('<div class="hint custom-mb-12">').html(blockDef.description));
+                    }
+
+                    for (const [sVar, sDef] of Object.entries(blockDef.settings)) {
+                        if (sDef.control_type === 'group_divider' || sDef.control_type === 'paragraph') {
+                            continue;
+                        }
+                        const fieldVal = sVar in state.settings
+                            ? state.settings[sVar]
+                            : (sDef.value || '');
+
+                        state.settings[sVar] = fieldVal;
+                    }
+                    const dependentFields = [];
+                    for (const [sVar, sDef] of Object.entries(blockDef.settings)) {
+                        const $field = renderBlockSettingField(state.id, sVar, sDef, state.settings[sVar], themeUrl);
+
+                        if (sDef.visible_if_var) {
+                            const [varName, varValue] = sDef.visible_if_var.split('=');
+                            $field.toggle(String(state.settings[varName] ?? '') === varValue);
+                            dependentFields.push({ $field, varName, varValue });
+                        }
+
+                        $body.append($field);
+                    }
+
+                    $card.append($body);
+                    initCardWidgets($card);
+
+                    $body.on('input change', '.js-block-setting-input', function () {
+                        const $input = $(this);
+                        const sVar = $input.data('var');
+                        if (!sVar) {
+                            return;
+                        }
+                        if ($input.is(':checkbox')) {
+                            state.settings[sVar] = $input.is(':checked') ? '1' : '';
+                        } else if ($input.is(':radio')) {
+                            if ($input.is(':checked')) {
+                                state.settings[sVar] = $input.val();
+                            }
+                        } else {
+                            state.settings[sVar] = $input.val();
+                        }
+
+                        dependentFields.forEach(({ $field, varName, varValue }) => {
+                            if (varName === sVar) {
+                                $field.toggle(String(state.settings[varName] ?? '') === varValue);
+                            }
+                        });
+
+                        syncValue(true);
+                    });
+
+                    if (expandOnCreate) {
+                        toggleCardBody($card, true);
+                    }
+                }
+
+                $list.append($card);
+
+                $card.on('click', '.js-edit-link', function () {
+                    toggleCardBody($card, true);
+                });
+                $card.on('click', '.js-cancel-edit-link', function () {
+                    toggleCardBody($card, false);
+                });
+                $card.on('click', '.js-delete-link', function () {
+                    $card.slideUp(150, function () {
+                        $card.remove();
+                        syncValue(true);
+                    });
+                });
+
+                return $card;
+            };
+
+            // Render initial saved blocks
+            savedItems.forEach(function (item) {
+                if (item && item.type) {
+                    addCard(item, false);
+                }
+            });
+
+            // Build "+ Add block" dropdown menu
+           for (const [blockId, blockDef] of Object.entries(blocksConfig)) {
+                const $li = $('<li>');
+                const $a = $('<a href="javascript:void(0);" class="js-blocks-add-item">').attr('data-block-type', blockId);
+                $a.append($('<i>').addClass((blockDef.icon_class || 'fas fa-cube') + ' text-gray'));
+                const $labelWrap = $('<span>').text(blockDef.name || blockId);
+                $a.append($labelWrap);
+                $li.append($a);
+                $addMenu.append($li);
+            };
+
+            if (typeof $.fn.waDropdown === 'function') {
+                $addDropdown.waDropdown({
+                    hover: false,
+                    open: function (dd) {
+                        if (!that.$bottombar.is(':visible')) return;
+                        const ddRect = dd.$wrapper[0].getBoundingClientRect();
+                        const bottombarRect = that.$bottombar[0].getBoundingClientRect();
+                        const availableTopHeight = Math.floor(ddRect.top - ($('#wa-header').outerHeight() || 0));
+                        const availableBottomHeight = Math.floor(bottombarRect.top - ddRect.bottom);
+                        const bodyHeight = dd.$menu[0].scrollHeight || dd.$menu.outerHeight();
+                        if (bodyHeight > availableBottomHeight && availableTopHeight > availableBottomHeight) {
+                            dd.$menu.addClass('bottom');
+                        }
+                        const newMaxHeight = Math.max(availableTopHeight, availableBottomHeight);
+                        dd.$menu[0].style.setProperty('max-height', `${newMaxHeight - 2}px`);
+                    }
+                });
+            }
+
+            $addMenu.on('click', '.js-blocks-add-item', function (e) {
+                e.preventDefault();
+                const $link = $(this);
+                if ($link.hasClass('is-disabled')) {
+                    return;
+                }
+                const blockType = $link.data('blockType');
+                const blockDef = blocksConfig[blockType];
+                if (!blockDef) {
+                    return;
+                }
+                const defaultSettings = {};
+                for (const [sVar, sDef] of Object.entries(blockDef.settings || {})) {
+                    if (sDef.control_type !== 'group_divider' && sDef.control_type !== 'paragraph') {
+                        defaultSettings[sVar] = sDef.value || '';
+                    }
+                };
+                addCard({
+                    id: 'b_' + Math.random().toString(36).slice(2, 8),
+                    type: blockType,
+                    settings: defaultSettings
+                }, true);
+                syncValue(true);
+                const dd = $addDropdown.data('dropdown');
+                if (dd && typeof dd.hide === 'function') {
+                    dd.hide();
+                }
+            });
+
+            syncControlsState();
+
+            ensureSortable().done(function () {
+                if (typeof Sortable === 'undefined' || sortableInstance) {
+                    return;
+                }
+                sortableInstance = Sortable.create($list[0], {
+                    animation: 150,
+                    draggable: '.wa-theme-block-card',
+                    handle: '.js-sort-handle',
+                    ghostClass: 'sortable-ghost',
+                    dragClass: 'sortable-drag',
+                    disabled: $list.children('.wa-theme-block-card').length <= 1,
+                    onEnd: function () {
+                        syncValue(true);
+                    }
+                });
+                syncControlsState();
+            });
+        });
+    };
+
     WAThemeSettings.prototype.initScrollToTopButton = function() {
         var that = this,
             $button = $('#wa-design-scroll-top'),
@@ -1910,6 +2521,12 @@ var WAThemeSettings = ( function($) {
         $status = $('#wa-editor-status');
         saving = that.locale.saving || 'Saving ...';
         that.$form.on('submit', function () {
+            that.$form.find('.js-theme-blocks-control').each(function () {
+                const syncFn = $(this).data('syncBlocksValue');
+                if (typeof syncFn === 'function') {
+                    syncFn(false);
+                }
+            });
             $status.empty().append(`<i class='fas fa-spin fa-spinner'></i> ${saving}`).fadeIn("slow");
             $iframe.one('load', function () {
                 var response = $.parseJSON($(this).contents().find('body').html());

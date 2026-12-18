@@ -333,100 +333,19 @@ class waTheme implements ArrayAccess
                         /** @var SimpleXMLElement $settings */
                         foreach ($settings->children() as $setting) {
                             /** @var SimpleXMLElement $setting */
-                            $var = trim((string)$setting['var']);
-
-                            $s = array(
-                                'control_type' => isset($setting['control_type']) ? (string)$setting['control_type'] : 'text',
-                                'invisible'    => isset($setting['invisible']) ? filter_var($setting['invisible'], FILTER_VALIDATE_BOOLEAN) : false,
-                                'collapsed'    => isset($setting['collapsed']) ? filter_var($setting['collapsed'], FILTER_VALIDATE_BOOLEAN) : false,
-                                'value'        => (string)$setting->{'value'},
-                            );
-                            if ($s['control_type'] === 'group_divider') {
-                                $settings_group = $s['value'];
-                                $s['icon_class'] = isset($setting['icon_class']) ? (string)$setting['icon_class'] : 'fas fa-sliders-h';
+                            $parsed = $this->parseSettingXml($setting, $id, $settings_group, false);
+                            if ($parsed === null) {
+                                continue;
                             }
-                            if ($var === '') {
-                                if ($s['control_type'] === 'group_divider') {
-                                    do {
-                                        $var = sprintf('group_divider_%d', $id++);
-                                    } while (isset($this->info['settings'][$var]));
-                                }
-
-                            } elseif (isset($this->info['settings'][$var])) {
+                            list($var, $s) = $parsed;
+                            if (isset($this->info['settings'][$var])) {
                                 if (waSystemConfig::isDebug()) {
                                     $message = sprintf("Duplicate setting's var property [%s] in theme.xml at %s ", $var, $this->path);
                                     waLog::log($message, 'themes.log');
                                 }
                                 continue;
                             }
-
-                            $s['group'] = $settings_group;
-                            if (is_int($settings_group)) {
-                                $s['level'] = max(0, $settings_group);
-                            } else {
-                                $settings_group = ifempty($settings_group, '');
-                                $s['level'] = strlen($settings_group) ? substr_count($settings_group, '/') + 1 : 0;
-                            }
-
-                            $this->info['settings'][$var] = &$s;
-                            foreach ($setting->{'value'} as $value) {
-                                if ($value && ($locale = (string)$value['locale'])) {
-                                    if (!is_array($s['value'])) {
-                                        $s['value'] = array();
-                                    }
-                                    $s['value'][$locale] = (string)$value;
-                                }
-                            }
-
-                            if ($setting->{'filename'}) {
-                                $s['filename'] = (string)$setting->{'filename'};
-                            }
-
-                            foreach ($setting->{'name'} as $value) {
-                                if ($value && ($locale = (string)$value['locale'])) {
-                                    $s['name'][$locale] = (string)$value;
-                                }
-                            }
-
-                            foreach ($setting->{'tooltip'} as $value) {
-                                if ($value && ($locale = (string)$value['locale'])) {
-                                    $s['tooltip'][$locale] = (string)$value;
-                                }
-                            }
-
-                            foreach ($setting->{'description'} as $value) {
-                                if ($value && ($locale = (string)$value['locale'])) {
-                                    $s['description'][$locale] = (string)$value;
-                                }
-                            }
-
-                            if ($setting->{'options'}) {
-                                $this->info['settings'][$var]['options'] = array();
-                                foreach ($setting->{'options'}->children() as $option) {
-                                    $s['options'][(string)$option['value']] = array();
-                                    foreach ($option->{'name'} as $value) {
-                                        if ($value && ($locale = (string)$value['locale'])) {
-                                            $s['options'][(string)$option['value']]['name'][$locale] = (string)$value;
-                                        }
-                                    }
-                                    if ($option->{'description'}) {
-                                        foreach ($option->{'description'} as $value) {
-                                            if ($value && ($locale = (string)$value['locale'])) {
-                                                $s['options'][(string)$option['value']]['description'][$locale] = (string)$value;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            if ($s['control_type'] === 'image') {
-                                $s['max_width'] = isset($setting['max_width']) ? (string)$setting['max_width'] : null;
-                            }
-                            if ($s['control_type'] === 'image_width') {
-                                $s['image'] = isset($setting['image']) ? (string)$setting['image'] : '';
-                            }
-
-                            unset($s);
+                            $this->info['settings'][$var] = $s;
                         }
                     }
 
@@ -720,6 +639,7 @@ XML;
                     'name',
                     'description',
                     'options',
+                    'blocks',
                 );
                 break;
             case '/theme/settings/setting/options/option':
@@ -964,9 +884,15 @@ XML;
 
                             if ($length && ($value = $value_items->item(0))) {
                                 /** @var DOMElement $value */
-                                if (ifset($this->settings[$var]['control_type']) == 'text') {
-                                    $value->nodeValue = '';
-                                    $value->appendChild(new DOMCdataSection(self::prepareField(ifset($this->settings[$var]['value'], ''))));
+                                while ($value->firstChild) {
+                                    $value->removeChild($value->firstChild);
+                                }
+                                $control_type = ifset($this->settings[$var]['control_type']);
+                                if ($control_type === 'blocks') {
+                                    $this->writeBlocksValueXml($dom, $value, ifset($this->settings[$var]['value'], array()));
+                                } elseif (in_array($control_type, array('text', 'textarea'))) {
+                                    $raw_value = self::prepareField(ifset($this->settings[$var]['value'], ''));
+                                    $value->appendChild(new DOMCdataSection((string)$raw_value));
                                 } else {
                                     $value->nodeValue = self::prepareField(ifset($this->settings[$var]['value'], ''));
                                 }
@@ -1003,6 +929,13 @@ XML;
                     if (($res = $dom->save($path, LIBXML_COMPACT)) && $validate) {
                         $res = $this->validate($dom, true);
                     }
+                    // TODO: it this reset for DEV?
+                    // if ($res) {
+                    //     unset(self::$info_cache[$path]);
+                    //     if ($real_path = realpath($path)) {
+                    //         unset(self::$info_cache[$real_path]);
+                    //     }
+                    // }
                     break;
                 case 'php':
                     $res = waUtils::varExportToFile($this->info, $path);
@@ -1322,11 +1255,22 @@ XML;
                 } else {
                     $old_s = $old_settings[$var];
                     // Ignore group_divider and paragraph
-                    if (ifset($old_s, 'value', '') != ifset($s, 'value', '') && $s['control_type'] !== 'group_divider' && $s['control_type'] !== 'paragraph') {
-                        $s['value'] = $old_s['value'];
-                        $this->info['settings'][$var] = $s;
-                        $this->settings[$var]['value'] = $s['value'];
-                        $this->changed['settings'][$var] = true;
+                    if ($s['control_type'] !== 'group_divider' && $s['control_type'] !== 'paragraph') {
+                        if ($s['control_type'] === 'blocks' && ifset($old_s['control_type']) === 'blocks') {
+                            $old_norm = $this->normalizeBlocksValue(ifset($old_s, 'value', array()), ifset($old_s, 'blocks', array()));
+                            $new_norm = $this->normalizeBlocksValue(ifset($s, 'value', array()), ifset($s, 'blocks', array()));
+                            if ($old_norm != $new_norm) {
+                                $s['value'] = $old_norm;
+                                $this->info['settings'][$var] = $s;
+                                $this->settings[$var]['value'] = $old_norm;
+                                $this->changed['settings'][$var] = true;
+                            }
+                        } elseif (ifset($old_s, 'value', '') != ifset($s, 'value', '')) {
+                            $s['value'] = $old_s['value'];
+                            $this->info['settings'][$var] = $s;
+                            $this->settings[$var]['value'] = $s['value'];
+                            $this->changed['settings'][$var] = true;
+                        }
                     }
                 }
             }
@@ -1722,7 +1666,7 @@ HTACCESS;
         return $field;
     }
 
-    private static function prepareField($field, $full = false)
+    private static function prepareField($field, $full = false, $locale = null)
     {
         $result = null;
         if (is_array($field)) {
@@ -1731,7 +1675,7 @@ HTACCESS;
                 $result = $field;
             } else {
                 // Return field only under current locale
-                $locale = self::getLocale($field);
+                $locale = self::getLocale($field, $locale);
 
                 if (!empty($field[$locale])) {
                     $result = $field[$locale];
@@ -1741,7 +1685,7 @@ HTACCESS;
             }
         } elseif ($full) {
             // Return field with locale key
-            $locale = self::getLocale();
+            $locale = self::getLocale(array(), $locale);
             $result = array($locale => $field);
         } else {
             // Return the passed string and do nothing with it
@@ -1840,8 +1784,20 @@ HTACCESS;
         );
         foreach ($settings as $var => $value) {
             if (isset($this->settings[$var])) {
-                $readonly = in_array($this->settings[$var]['control_type'], $readonly_control_types);
-                if (!$readonly && (ifset($this->settings[$var]['value']) != $value)) {
+                $control_type = $this->settings[$var]['control_type'];
+                $readonly = in_array($control_type, $readonly_control_types);
+                if ($readonly) {
+                    continue;
+                }
+                if ($control_type === 'blocks') {
+                    $blocks_schema = ifset($this->settings[$var]['blocks'], array());
+                    $normalized = $this->normalizeBlocksValue($value, $blocks_schema);
+                    if ($this->settings[$var]['value'] !== $normalized) {
+                        $this->settings[$var]['value'] = $normalized;
+                        $this->info['settings'][$var]['value'] = $normalized;
+                        $this->changed['settings'][$var] = true;
+                    }
+                } elseif (ifset($this->settings[$var]['value']) != $value) {
                     $this->settings[$var]['value'] = $value;
                     $this->changed['settings'][$var] = true;
                 }
@@ -2005,32 +1961,27 @@ HTACCESS;
         if (!isset($this->settings)) {
             $this->settings = $this->info['settings'];
             foreach ($this->settings as $var => &$s) {
-                $s['name'] = isset($s['name']) ? self::prepareField($s['name']) : $var;
-                if (isset($s['tooltip'])) {
-                    $s['tooltip'] = self::prepareField($s['tooltip']);
-                }
-                if (isset($s['description'])) {
-                    $s['description'] = self::prepareField($s['description']);
-                }
-                if (isset($s['options'])) {
-                    foreach ($s['options'] as &$o) {
-                        if ($s['control_type'] == 'radio') {
-                            $o['name'] = self::prepareField($o['name']);
-                            if (isset($o['description'])) {
-                                $o['description'] = self::prepareField($o['description']);
+                $s = $this->prepareSettingFields($s, $var, $locale);
+                if (ifset($s['control_type']) === 'blocks') {
+                    $blocks = ifset($s['blocks'], array());
+                    foreach ($blocks as $block_id => &$block) {
+                        $block['name'] = isset($block['name']) ? self::prepareField($block['name'], false, $locale) : $block_id;
+                        if (isset($block['tooltip'])) {
+                            $block['tooltip'] = self::prepareField($block['tooltip'], false, $locale);
+                        }
+                        if (isset($block['description'])) {
+                            $block['description'] = self::prepareField($block['description'], false, $locale);
+                        }
+                        if (!empty($block['settings'])) {
+                            foreach ($block['settings'] as $b_var => &$b_s) {
+                                $b_s = $this->prepareSettingFields($b_s, $b_var, $locale);
                             }
-                        } else {
-                            if (isset($o['name'])) {
-                                $o = self::prepareField($o['name']);
-                            } else {
-                                $o = '';
-                            }
+                            unset($b_s);
                         }
                     }
-                    unset($o);
-                }
-                if (isset($s['value']) && is_array($s['value'])) {
-                    $s['value'] = $s['value'][self::getLocale($s['value'], $locale)];
+                    unset($block);
+                    $s['blocks'] = $blocks;
+                    $s['value'] = $this->normalizeBlocksValue(ifset($s['value'], array()), $s['blocks'], $locale);
                 }
             }
             unset($s);
@@ -2044,6 +1995,412 @@ HTACCESS;
         }
 
         return $this->settings;
+    }
+
+    /**
+     * @param SimpleXMLElement $setting
+     * @param int $divider_id
+     * @param string|int|null $settings_group
+     * @param bool $is_nested
+     * @return array|null [var, setting_array]
+     */
+    private function parseSettingXml(SimpleXMLElement $setting, &$divider_id = 0, &$settings_group = null, $is_nested = false)
+    {
+        $var = trim((string)$setting['var']);
+        $control_type = isset($setting['control_type']) ? (string)$setting['control_type'] : 'text';
+
+        $s = array(
+            'control_type' => $control_type,
+            'invisible'    => isset($setting['invisible']) ? filter_var($setting['invisible'], FILTER_VALIDATE_BOOLEAN) : false,
+            'collapsed'    => isset($setting['collapsed']) ? filter_var($setting['collapsed'], FILTER_VALIDATE_BOOLEAN) : false,
+            'value'        => ($control_type === 'blocks' && !$is_nested) ? '' : (string)$setting->{'value'},
+            'options_source' => isset($setting['options_source']) ? (string)$setting['options_source'] : '',
+            'visible_if_var' => isset($setting['visible_if_var']) ? (string)$setting['visible_if_var'] : '',
+        );
+
+        if ($control_type === 'group_divider') {
+            if (!$is_nested) {
+                $settings_group = $s['value'];
+            }
+            $s['icon_class'] = isset($setting['icon_class']) ? (string)$setting['icon_class'] : 'fas fa-sliders-h';
+        }
+
+        if ($var === '') {
+            if ($control_type === 'group_divider') {
+                $var = sprintf('group_divider_%d', $divider_id++);
+                if (!$is_nested) {
+                    while (isset($this->info['settings'][$var])) {
+                        $var = sprintf('group_divider_%d', $divider_id++);
+                    }
+                }
+            } elseif ($is_nested) {
+                return null;
+            }
+        }
+
+        if (!$is_nested) {
+            $s['group'] = $settings_group;
+            if (is_int($settings_group)) {
+                $s['level'] = max(0, $settings_group);
+            } else {
+                $settings_group = ifempty($settings_group, '');
+                $s['level'] = strlen($settings_group) ? substr_count($settings_group, '/') + 1 : 0;
+            }
+        }
+
+        if ($control_type === 'blocks' && !$is_nested) {
+            $s['blocks'] = $setting->{'blocks'} ? $this->parseBlocksSchema($setting->{'blocks'}) : array();
+            $s['value'] = $this->parseBlocksValueXml($setting);
+        } else {
+            foreach ($setting->{'value'} as $value) {
+                if ($value && ($locale = (string)$value['locale'])) {
+                    if (!is_array($s['value'])) {
+                        $s['value'] = array();
+                    }
+                    $s['value'][$locale] = (string)$value;
+                }
+            }
+        }
+
+        if ($setting->{'filename'}) {
+            $s['filename'] = (string)$setting->{'filename'};
+        }
+
+        foreach (array('name', 'tooltip', 'description') as $field) {
+            $localized = $this->parseLocalizedElements($setting->{$field});
+            if ($localized) {
+                $s[$field] = $localized;
+            }
+        }
+
+        if ($setting->{'options'}) {
+            $s['options'] = array();
+            foreach ($setting->{'options'}->children() as $option) {
+                $opt_val = (string)$option['value'];
+                $s['options'][$opt_val] = array();
+                $opt_names = $this->parseLocalizedElements($option->{'name'});
+                if ($opt_names) {
+                    $s['options'][$opt_val]['name'] = $opt_names;
+                }
+                if ($option->{'description'}) {
+                    $opt_desc = $this->parseLocalizedElements($option->{'description'});
+                    if ($opt_desc) {
+                        $s['options'][$opt_val]['description'] = $opt_desc;
+                    }
+                }
+            }
+        }
+
+        if ($control_type === 'image') {
+            $s['max_width'] = isset($setting['max_width']) ? (string)$setting['max_width'] : null;
+        }
+        if ($control_type === 'image_width') {
+            $s['image'] = isset($setting['image']) ? (string)$setting['image'] : '';
+        }
+
+        return array($var, $s);
+    }
+
+    /**
+     * @param SimpleXMLElement $elements
+     * @return array
+     */
+    private function parseLocalizedElements(SimpleXMLElement $elements)
+    {
+        $result = array();
+        foreach ($elements as $value) {
+            if ($value && ($locale = (string)$value['locale'])) {
+                $result[$locale] = (string)$value;
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * @param SimpleXMLElement $blocks_node
+     * @return array
+     */
+    private function parseBlocksSchema(SimpleXMLElement $blocks_node)
+    {
+        $blocks = array();
+        foreach ($blocks_node->{'block'} as $block) {
+            $block_id = trim((string)$block['id']);
+            if ($block_id === '' || isset($blocks[$block_id])) {
+                continue;
+            }
+            $b = array(
+                'id'         => $block_id,
+                'icon_class' => isset($block['icon_class']) && trim((string)$block['icon_class']) !== ''
+                    ? trim((string)$block['icon_class'])
+                    : 'fas fa-cube',
+                'max'        => isset($block['max']) && (int)$block['max'] > 0 ? (int)$block['max'] : null,
+                'settings'   => array(),
+            );
+            foreach (array('name', 'tooltip', 'description') as $field) {
+                $localized = $this->parseLocalizedElements($block->{$field});
+                if ($localized) {
+                    $b[$field] = $localized;
+                }
+            }
+            if ($block->{'settings'}) {
+                $nested_div_id = 0;
+                $nested_group = null;
+                foreach ($block->{'settings'}->children() as $child_setting) {
+                    $parsed = $this->parseSettingXml($child_setting, $nested_div_id, $nested_group, true);
+                    if ($parsed === null) {
+                        continue;
+                    }
+                    list($child_var, $child_s) = $parsed;
+                    if ($child_var !== '' && !isset($b['settings'][$child_var])) {
+                        $b['settings'][$child_var] = $child_s;
+                    }
+                }
+            }
+            $blocks[$block_id] = $b;
+        }
+        return $blocks;
+    }
+
+    /**
+     * @param SimpleXMLElement $setting
+     * @return array|string
+     */
+    private function parseBlocksValueXml(SimpleXMLElement $setting)
+    {
+        $localized_values = array();
+        $first_string = '';
+        foreach ($setting->{'value'} as $value_node) {
+            if ($value_node->{'item'} && count($value_node->{'item'}) > 0) {
+                $items = array();
+                foreach ($value_node->{'item'} as $item_node) {
+                    $type = trim((string)$item_node['type']);
+                    if ($type === '') {
+                        continue;
+                    }
+                    $item_id = trim((string)$item_node['id']);
+                    if ($item_id === '') {
+                        $item_id = 'block_' . (count($items) + 1);
+                    }
+                    $params = array();
+                    foreach ($item_node->{'param'} as $param_node) {
+                        $param_var = trim((string)$param_node['var']);
+                        if ($param_var === '') {
+                            continue;
+                        }
+                        $param_locale = (string)$param_node['locale'];
+                        if ($param_locale !== '') {
+                            if (!isset($params[$param_var]) || !is_array($params[$param_var])) {
+                                $params[$param_var] = array();
+                            }
+                            $params[$param_var][$param_locale] = (string)$param_node;
+                        } else {
+                            $params[$param_var] = (string)$param_node;
+                        }
+                    }
+                    $items[] = array(
+                        'id'      => $item_id,
+                        'type'    => $type,
+                        'params'  => $params,
+                    );
+                }
+                return $items;
+            }
+            $locale = (string)$value_node['locale'];
+            if ($locale !== '') {
+                $localized_values[$locale] = (string)$value_node;
+            } elseif ($first_string === '') {
+                $first_string = (string)$value_node;
+            }
+        }
+        return $localized_values ? $localized_values : $first_string;
+    }
+
+    /**
+     * @param DOMDocument $dom
+     * @param DOMElement $value_el
+     * @param mixed $items
+     */
+    private function writeBlocksValueXml(DOMDocument $dom, DOMElement $value_el, $items)
+    {
+        if (is_string($items)) {
+            $decoded = json_decode(trim($items), true);
+            $items = is_array($decoded) ? $decoded : array();
+        }
+        if (!is_array($items)) {
+            return;
+        }
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $type = isset($item['type']) ? trim((string)$item['type']) : '';
+            if ($type === '') {
+                continue;
+            }
+            $item_el = $dom->createElement('item');
+            $item_el->setAttribute('type', $type);
+            if (!empty($item['id'])) {
+                $item_el->setAttribute('id', (string)$item['id']);
+            }
+            $params = isset($item['settings']) && is_array($item['settings']) ? $item['settings'] : array();
+            foreach ($params as $p_var => $p_val) {
+                $p_var = trim((string)$p_var);
+                if ($p_var === '') {
+                    continue;
+                }
+                $p_str = (string)$p_val;
+                $param_el = $dom->createElement('param');
+                $param_el->setAttribute('var', $p_var);
+                if ($p_str !== '') {
+                    if (preg_match('/[<>&\r\n]/', $p_str) && strpos($p_str, ']]>') === false) {
+                        $param_el->appendChild(new DOMCdataSection($p_str));
+                    } else {
+                        $param_el->appendChild($dom->createTextNode($p_str));
+                    }
+                }
+                $item_el->appendChild($param_el);
+            }
+            $value_el->appendChild($item_el);
+        }
+    }
+
+    /**
+     * @param array $s
+     * @param string $var
+     * @param string|null $locale
+     * @return array
+     */
+    private function prepareSettingFields(array $s, $var, $locale = null)
+    {
+        $s['name'] = isset($s['name']) ? self::prepareField($s['name'], false, $locale) : $var;
+        if (isset($s['tooltip'])) {
+            $s['tooltip'] = self::prepareField($s['tooltip'], false, $locale);
+        }
+        if (isset($s['description'])) {
+            $s['description'] = self::prepareField($s['description'], false, $locale);
+        }
+        if (isset($s['options'])) {
+            foreach ($s['options'] as &$o) {
+                if (ifset($s['control_type']) == 'radio') {
+                    $o['name'] = isset($o['name']) ? self::prepareField($o['name'], false, $locale) : '';
+                    if (isset($o['description'])) {
+                        $o['description'] = self::prepareField($o['description'], false, $locale);
+                    }
+                } else {
+                    if (isset($o['name'])) {
+                        $o = self::prepareField($o['name'], false, $locale);
+                    } else {
+                        $o = '';
+                    }
+                }
+            }
+            unset($o);
+        }
+        if (ifset($s['control_type']) !== 'blocks' && isset($s['value']) && is_array($s['value'])) {
+            $s['value'] = $s['value'][self::getLocale($s['value'], $locale)];
+        }
+        return $s;
+    }
+
+    /**
+     * @param mixed $raw_value
+     * @param array $blocks_schema
+     * @param string|null $locale
+     * @return array
+     */
+    private function normalizeBlocksValue($raw_value, array $blocks_schema = array(), $locale = null)
+    {
+        if (is_string($raw_value)) {
+            $trimmed = trim($raw_value);
+            if ($trimmed === '') {
+                return array();
+            }
+            $decoded = json_decode($trimmed, true);
+            $items = is_array($decoded) ? $decoded : array();
+        } elseif (is_array($raw_value)) {
+            // Check if this is a locale map of JSON strings (e.g. <value locale="ru_RU">[...]</value>)
+            $first_key = key($raw_value);
+            if (is_string($first_key) && !is_numeric($first_key) && !isset($raw_value[0])) {
+                $picked = self::prepareField($raw_value, false, $locale);
+                return $this->normalizeBlocksValue($picked, $blocks_schema, $locale);
+            }
+            $items = $raw_value;
+        } else {
+            return array();
+        }
+
+        // Ensure block schema defaults are localized before merging into instances
+        $prepared_schema = array();
+        foreach ($blocks_schema as $block_id => $block_def) {
+            $prepared_settings = array();
+            if (!empty($block_def['settings']) && is_array($block_def['settings'])) {
+                foreach ($block_def['settings'] as $b_var => $b_s) {
+                    $prepared_settings[$b_var] = $this->prepareSettingFields($b_s, $b_var, $locale);
+                }
+            }
+            $prepared_schema[$block_id] = $prepared_settings;
+        }
+
+        $result = array();
+        $used_ids = array();
+        $counter = 1;
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $type = isset($item['type']) ? trim((string)$item['type']) : '';
+            if ($type === '') {
+                continue;
+            }
+            $id = isset($item['id']) ? trim((string)$item['id']) : '';
+            while ($id === '' || isset($used_ids[$id])) {
+                $id = 'block_' . $counter++;
+            }
+            $used_ids[$id] = true;
+
+            $raw_settings = isset($item['settings']) && is_array($item['settings'])
+                ? $item['settings']
+                : array();
+            if (isset($item['params']) && is_array($item['params'])) {
+                foreach ($item['params'] as $p_var => $p_val) {
+                    if (!array_key_exists($p_var, $raw_settings)) {
+                        $raw_settings[$p_var] = self::prepareField($p_val, false, $locale);
+                    }
+                }
+            }
+
+            if (isset($prepared_schema[$type])) {
+                $settings_out = array();
+                foreach ($prepared_schema[$type] as $s_var => $s_def) {
+                    if (in_array(ifset($s_def['control_type']), array('group_divider', 'paragraph'))) {
+                        continue;
+                    }
+                    if (array_key_exists($s_var, $raw_settings)) {
+                        $val = $raw_settings[$s_var];
+                    } else {
+                        $val = ifset($s_def['value'], '');
+                    }
+                    if (ifset($s_def['control_type']) === 'checkbox') {
+                        $val = !empty($val) ? '1' : '';
+                    } elseif (is_array($val)) {
+                        $val = self::prepareField($val, false, $locale);
+                    } else {
+                        $val = (string)$val;
+                    }
+                    $settings_out[$s_var] = $val;
+                }
+            } else {
+                $settings_out = $raw_settings;
+            }
+
+            $result[] = array(
+                'id'       => $id,
+                'type'     => $type,
+                'settings' => $settings_out,
+            );
+        }
+
+        return $result;
     }
 
     /**

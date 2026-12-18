@@ -491,7 +491,7 @@ class waSignupForm
             'namespace' => $this->namespace,
             'show_title' => $this->options['show_title'],
             'show_oauth_adapters' => $this->options['show_oauth_adapters'],
-            'format_phone' => $this->options['format_phone'] && !!$this->config->getSMSVerificationChannel(),
+            'format_phone' => $this->options['format_phone'] && !!$this->config->getField('phone'),
             'need_redirects' => $this->options['need_redirects'],
             'need_placeholders' => $this->options['need_placeholders'],
             'contact_type' => $this->options['contact_type'],

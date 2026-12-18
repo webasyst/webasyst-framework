@@ -34,6 +34,8 @@ function smarty_function_wa_print_tree($params, &$smarty)
     $html = '<ul'. (isset($params['class']) ? ' class="'.$params['class'].'"' : '').(isset($params['attrs']) ? ' '.$params['attrs'] : '').'>';
 
     // Modify params for recursive calls
+    $show_thumbs = !empty($params['show_thumbs']);
+    unset($params['show_thumbs']);
     if (isset($params['attrs'])) {
         unset($params['attrs']);
     }
@@ -58,6 +60,7 @@ function smarty_function_wa_print_tree($params, &$smarty)
             $li_classes[] = $params['collapsible_class'];
         }
         $html .= '<li'.($li_classes ? ' class="'.implode(' ', $li_classes).'"' : '').'>';
+
         $elem = $params['elem'];
         foreach ($match[1] as $k) {
             if (strpos($k, '.')) {
@@ -67,6 +70,34 @@ function smarty_function_wa_print_tree($params, &$smarty)
                 $elem = str_replace(':'.$k, isset($row[$k]) ? $row[$k] : '', $elem);
             }
         }
+
+        if ($show_thumbs && !empty($row['thumb'])) {
+            $thumb = $row['thumb'];
+            $src = '';
+            $src_2x = '';
+            if (is_array($thumb)) {
+                foreach (['url96x96' => 'url96x96@2x', 'default' => 'default@2x', 'url' => 'url2x'] as $k => $k2x) {
+                    if (!empty($thumb[$k])) {
+                        $src = (string)$thumb[$k];
+                        $src_2x = !empty($thumb[$k2x]) ? (string)$thumb[$k2x] : '';
+                        break;
+                    }
+                }
+            } elseif (is_string($thumb) && !ctype_digit(trim($thumb))) {
+                $src = trim($thumb);
+            }
+            if ($src) {
+                $img = '<img src="'.htmlspecialchars($src).'"'
+                    .($src_2x ? ' srcset="'.htmlspecialchars($src_2x).' 2x"' : '')
+                    .' alt="">';
+                if (preg_match('/^\s*<a\b[^>]*>/i', $elem, $a_match)) {
+                    $elem = substr_replace($elem, $img, strlen($a_match[0]), 0);
+                } else {
+                    $elem = $img.$elem;
+                }
+            }
+        }
+
         $html .= $elem;
         if (!empty($row['childs'])) {
             $expanded = isset($params['expanded']) && in_array($row['id'], $params['expanded']);

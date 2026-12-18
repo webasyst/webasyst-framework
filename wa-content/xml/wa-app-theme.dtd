@@ -54,19 +54,39 @@
 <!-- Theme settings -->
 <!ELEMENT settings (setting+)>
 <!-- Theme setting -->
-<!ELEMENT setting (value+,filename?,name+,tooltip*,description*,options?)>
+<!ELEMENT setting (value+,filename?,name+,tooltip*,description*,options?,blocks?)>
 <!ATTLIST setting
     var CDATA #REQUIRED
-    control_type (text|select|checkbox|radio|color|color_select|image|image_select|image_width|paragraph|group_divider) "text"
+    control_type (text|textarea|select|checkbox|radio|color|color_select|image|image_select|image_width|paragraph|group_divider|blocks|checkbox_list) "text"
     invisible (true|false) "false"
+    collapsed (true|false) "false"
     icon_class CDATA #IMPLIED
     image CDATA #IMPLIED
     max_width CDATA #IMPLIED
+    options_source CDATA #IMPLIED
+    visible_if_var CDATA #IMPLIED
 >
 
-<!ELEMENT value (#PCDATA)>
+<!ELEMENT value (#PCDATA|item)*>
 <!ATTLIST value
     locale CDATA #IMPLIED
+>
+<!ELEMENT item (param*)>
+<!ATTLIST item
+    type CDATA #REQUIRED
+    id CDATA #IMPLIED
+>
+<!ELEMENT param (#PCDATA)>
+<!ATTLIST param
+    var CDATA #REQUIRED
+    locale CDATA #IMPLIED
+>
+<!ELEMENT blocks (block+)>
+<!ELEMENT block (name+,tooltip*,description*,settings?)>
+<!ATTLIST block
+    id CDATA #REQUIRED
+    icon_class CDATA #IMPLIED
+    max CDATA #IMPLIED
 >
 <!ELEMENT tooltip (#PCDATA)>
 <!ATTLIST tooltip

@@ -5,6 +5,9 @@
  */
 class waPayPayment extends waPayment implements waIPayment, waIPaymentMultipleOptions, waIPaymentImage, waIPaymentRefund, waIPaymentStatePolling, waIPaymentCapture, waIPaymentCancel, waIPaymentFiscalize
 {
+    /** Providers that only accept SBP/QR payments. */
+    const SBP_ONLY_PROVIDERS = ['tochka', 'vtb'];
+
     public function supportedOperations()
     {
         return [
@@ -1034,12 +1037,23 @@ HTML
             ]];
         }
 
+        if (!$this->supportsCardPayment()) {
+            return [];
+        }
+
         return [[
             'name' => 'Оплатить картой',
             'description' => 'МИР, Visa, MasterCard, SberPay, T-Pay, карты российских банков',
             //'logo' => ifset($opt, 'logo', $m['logo']),
             'payment_form_data' => [],
         ]];
+    }
+
+    public function supportsCardPayment(): bool
+    {
+        $provider = $this->getSettings('provider');
+
+        return $provider !== 'empty' && !in_array($provider, self::SBP_ONLY_PROVIDERS, true);
     }
 
     public function payment($payment_form_data, $order_data, $auto_submit = false)

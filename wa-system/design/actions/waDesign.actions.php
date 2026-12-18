@@ -984,6 +984,8 @@ HTACCESS;
                 }
             }
 
+            $settings = $this->resolveSourceOptions($settings, $app_id, $routes);
+
             $this->setTemplate('Theme.html', true);
 
             $this->display([
@@ -2022,5 +2024,76 @@ HTACCESS;
         ksort($files);
 
         return array_merge($dirs, $files);
+    }
+
+    protected function collectSources(&$setting, &$sources)
+    {
+        foreach ($setting as &$s) {
+            if (!is_array($s)) {
+                continue;
+            }
+
+            if (!isset($s['control_type']) && is_array($s)) {
+                $this->collectSources($s, $sources);
+
+            } else if (!empty($s['options_source'])) {
+                $static = [];
+                if (isset($s['options']) && is_array($s['options'])) {
+                    foreach ($s['options'] as $key => $label) {
+                        $static[] = [
+                            'name' => $label,
+                            'value' => (string)$key,
+                        ];
+                    }
+                }
+                $s['options'] = $static;
+                $sources[$s['options_source']][] = &$s['options'];
+
+            } else {
+                foreach (array('items', 'blocks', 'settings') as $key) {
+                    if (isset($s[$key]) && is_array($s[$key])) {
+                        $this->collectSources($s[$key], $sources);
+                        break;
+                    }
+                }
+            }
+        }
+        unset($s);
+    }
+
+    protected function resolveSourceOptions($settings, $app_id, $routes)
+    {
+        $sources = [];
+        $this->collectSources($settings, $sources);
+        if (!$sources) return $settings;
+
+        $event_params = [
+            'sources' => array_keys($sources),
+            'route' => [],
+        ];
+
+        $domain = waRequest::request('domain');
+        $route_id = waRequest::request('route');
+        if (strlen((string)$domain) && strlen((string)$route_id) && is_array($routes)) {
+            foreach ($routes as $r) {
+                if (ifset($r['_id']) == $route_id && ifset($r['_domain']) == $domain) {
+                    $event_params['route'] = $r;
+                    break;
+                }
+            }
+        }
+
+        $result = wa($app_id)->event('design_theme_setting_options', $event_params);
+        if ($result) {
+            foreach ($sources as $key => $setting_options) {
+                foreach ($setting_options as $key_opts => $options) {
+                    if (isset($result[$app_id][$key])) {
+                        $setting_options[$key_opts] = array_merge($options, array_values($result[$app_id][$key]));
+                    }
+                }
+            }
+        }
+
+        return $settings;
     }
 }

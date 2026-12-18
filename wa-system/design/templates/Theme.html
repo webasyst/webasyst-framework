@@ -52,6 +52,47 @@
                 <div class="wa-theme-paragraph hint">{$_setting.name}</div>
             </div>
 
+        {* BLOCKS *}
+        {elseif $_setting.control_type == 'blocks'}
+            {$_blocks_theme_url = (!empty($_setting.parent)) ? $theme.parent_theme->getUrl() : $theme->getUrl()}
+            {$_blocks_search = [strip_tags($_setting.name)]}
+            {if !empty($_setting.blocks)}
+                {foreach $_setting.blocks as $_b_def}
+                    {$_blocks_search[] = strip_tags($_b_def.name|default:'')}
+                {/foreach}
+            {/if}
+            <div class="field wa-theme-blocks-field{if !empty($_setting.invisible)} invisible-setting{/if} js-search-item"
+                 data-name="{$_setting.name|escape}"
+                 data-search="{implode(' ', $_blocks_search)|escape}">
+                <div class="wa-theme-blocks-header custom-mb-12">
+                    <span class="bold js-search-item-name">{$_setting.name}</span>
+                    {if !empty($_setting.description)}
+                        <div class="hint custom-mt-4">{$_setting.description}</div>
+                    {/if}
+                </div>
+                <div class="wa-theme-blocks-control js-theme-blocks-control"
+                     data-setting-var="{$_setting_var|escape}"
+                     data-theme-url="{$_blocks_theme_url|escape}"
+                     data-blocks-config="{$_setting.blocks|default:[]|json_encode|escape}">
+                    <input type="hidden"
+                           class="js-theme-blocks-value"
+                           name="{if !empty($_setting.parent)}parent_{/if}settings[{$_setting_var}]"
+                           value="{$_setting.value|default:[]|json_encode|escape}">
+                    <div class="wa-theme-blocks-empty hint custom-mb-12 js-blocks-empty" style="display: none;">
+                        [s`No blocks have been added yet.`]
+                    </div>
+                    <div class="wa-theme-blocks-list js-blocks-list"></div>
+                    <div class="dropdown js-blocks-add-dropdown custom-mt-16">
+                        <button type="button" class="dropdown-toggle button small rounded light-gray">
+                            <i class="fas fa-plus-circle text-green"></i> [s`Add block`]
+                        </button>
+                        <div class="dropdown-body">
+                            <ul class="menu js-blocks-add-menu"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         {* SETTING *}
         {else}
             <div class="field{if !empty($_setting.invisible)} invisible-setting{/if}{if $_setting.control_type == 'image_width'} hidden{/if} js-search-item"
@@ -197,6 +238,14 @@
                                 <div>{$_setting.description}</div>
                             {/if}
                         </div>
+                    {* TEXTAREA *}
+                    {elseif $_setting.control_type == 'textarea'}
+                        <div>
+                            <textarea class="width-80 width-100-mobile small" id="flex-settings-{$_setting_var}" rows="4" name="{if !empty($_setting.parent)}parent_{/if}settings[{$_setting_var}]">{$_setting.value|escape}</textarea>
+                        </div>
+                        {if !empty($_setting.description)}
+                            <div class="hint">{$_setting.description}</div>
+                        {/if}
                     {* OTHER *}
                     {else}
                         <div>
@@ -750,12 +799,15 @@
     'expand'        => _ws('Expand'),
     'collapse'      => _ws('Collapse'),
     'saving'        => _ws('Saving...'),
+    'edit'          => _ws('Edit'),
     'delete'        => _ws('Delete'),
     'are_you_sure'  => _ws('Are you sure?'),
-    'cancel'    => _ws('Cancel'),
-    'close'     => _ws('Close'),
-    'error'     => _ws('Error'),
-    'continue'  => _ws('Continue')
+    'cancel'        => _ws('Cancel'),
+    'close'         => _ws('Close'),
+    'error'         => _ws('Error'),
+    'continue'      => _ws('Continue'),
+    'sort'          => _ws('Sort'),
+    'unknown_block' => _ws('Unknown block')
 ]}
 
 {capture assign="_theme_row"}
@@ -875,7 +927,8 @@
             locales: {
                 theme_not_installed: '[s`The theme is not installed.`]',
                 apps_outside_sitemap_title: '[s`Apps not in site map`]',
-                apps_outside_sitemap_hint: '[s`These apps can display certain content on the site or provide individual links to various content but cannot form a fully functional site section.`]'
+                apps_outside_sitemap_hint: '[s`These apps can display certain content on the site or provide individual links to various content but cannot form a fully functional site section.`]',
+                no_options_available: '[s`No options available`]'
             }
         });
 

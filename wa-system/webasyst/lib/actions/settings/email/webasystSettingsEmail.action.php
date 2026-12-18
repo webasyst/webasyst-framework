@@ -130,6 +130,9 @@ class webasystSettingsEmailAction extends webasystSettingsViewAction
         });
         $waid_balance_show_email_notice = !$is_show_connect && ifset($main_configs, 'default', 'type', '') !== 'wasender';
 
+        $wa_url_parts = parse_url($wa_service_api->getApiUrl('balance'));
+        $wa_central_url = $wa_url_parts['scheme'].'://'.$wa_url_parts['host'] . '/my/services/';
+
         $view = wa()->getView();
         $waid_credentials = (new waWebasystIDClientManager())->getCredentials();
         $view->assign([
@@ -145,6 +148,7 @@ class webasystSettingsEmailAction extends webasystSettingsViewAction
             'waid_services_client_id' => ifset($waid_credentials, 'client_id', ''),
             'is_show_connect'   => $is_show_connect,
             'waid_balance_show_email_notice' => $waid_balance_show_email_notice,
+            'wa_central_url'    => $wa_central_url,
         ]);
         $template_path = wa()->getConfig()->getAppsPath('webasyst').'/templates/actions/services/balance.html';
         return $view->fetch($template_path);

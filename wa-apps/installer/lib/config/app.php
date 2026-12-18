@@ -4,8 +4,8 @@ return array(
     'description' => 'Install new apps from the Webasyst Store',
     'icon'        => 'img/installer.svg',
     'mobile'      => false,
-    'version'     => '4.5.1',
-    'critical'    => '4.5.1',
+    'version'     => '4.6.0', // developer preview
+    'critical'    => '4.6.0',
     'system'      => true,
     'vendor'      => 'webasyst',
     'csrf'        => true,
