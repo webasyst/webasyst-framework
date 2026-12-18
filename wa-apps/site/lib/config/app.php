@@ -5,8 +5,8 @@ return array(
     'icon'       => 'img/site.svg',
     'sash_color' => '#49a2e0',
     'frontend'   => true,
-    'version'    => '3.6.2',
-    'critical'   => '3.6.2',
+    'version'    => '3.6.3', // developer preview
+    'critical'   => '3.6.3',
     'vendor'     => 'webasyst',
     'system'     => true,
     'rights'     => true,

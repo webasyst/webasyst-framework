@@ -14,6 +14,14 @@
     {$html_class_array[] = "is-order-page"}
 {/if}
 
+{$_full_screen_block = $wa->globals("fullScreenBlock")}
+{if $_full_screen_block}
+    {$html_class_array[] = "has-full-screen-block"}
+    {if $_full_screen_block === "first"}
+        {$html_class_array[] = "is-full-screen-first"}
+    {/if}
+{/if}
+
 {/strip}
 <html{if !empty($html_class_array)} class="{join(' ', $html_class_array)}"{/if} lang="{if $wa->locale() == 'ru_RU'}ru{else}en{/if}">
 

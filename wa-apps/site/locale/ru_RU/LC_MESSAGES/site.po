@@ -4131,3 +4131,66 @@ msgstr "Не удалось создать изображение."
 
 msgid "Generation was interrupted."
 msgstr "Генерация была прервана."
+
+msgid "Image generation successfully completed."
+msgstr "Генерация изображения завершена успешно."
+
+msgid "Image generation completed with an error."
+msgstr "Генерация изображения завершилась с ошибкой."
+
+msgid "Shop-Script products"
+msgstr "Товары Shop-Script"
+
+msgid "Use product"
+msgstr "Использовать товар"
+
+msgid "Start typing..."
+msgstr "Начните писать..."
+
+msgid "Clear selected product"
+msgstr "Очистить выбранный товар"
+
+msgid "Add product information or image to the request:"
+msgstr "Добавить к запросу информацию о товаре или изображении:"
+
+msgid "Information"
+msgstr "Информация"
+
+msgid "New chat"
+msgstr "Новый чат"
+
+msgid "Toggle panel width"
+msgstr "Переключить ширину панели"
+
+msgid "Uploading reference image..."
+msgstr "Загрузка базового изображения..."
+
+msgid "Summary"
+msgstr "Краткое описание"
+
+msgid "Price"
+msgstr "Цена"
+
+msgid "Features"
+msgstr "Характеристики"
+
+msgid "Custom color"
+msgstr "Свой цвет"
+
+msgid "Simple page"
+msgstr "Простая страница"
+
+msgid "Simple block"
+msgstr "Простой блок"
+
+msgid "1 column"
+msgstr "1 колонка"
+
+msgid "Fewer columns"
+msgstr "Меньше колонок"
+
+msgid "More columns"
+msgstr "Больше колонок"
+
+msgid "No image in the Webasyst ID API response."
+msgstr "В ответе Webasyst ID API нет изображения."

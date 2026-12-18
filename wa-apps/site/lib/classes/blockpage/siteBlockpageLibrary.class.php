@@ -207,7 +207,7 @@ class siteBlockpageLibrary
                 [
                     'image'    => $img_url . 'page_templates/simple_page/simple-page.png',
                     'image_2x' => $img_url . 'page_templates/simple_page/simple-page@2x.jpg',
-                    'title' => _w('Простая страница'),
+                    'title' => _w('Simple page'),
                     'data'  => siteBlockPageTemplates::getSimplePageTemplate(),
                     'tags'  => ['template', 'category_simple'],
                 ],
@@ -231,7 +231,7 @@ class siteBlockpageLibrary
         return array_merge([
             [
                 'image' => '',
-                'title' => _w('Простой блок'),
+                'title' => _w('Simple block'),
                 'data'  => (new siteCustomColumnsBlockType(['columns' => 1]))->getExampleBlockData(),
                 'configurator_html' => siteCustomColumnsBlockType::getConfiguratorHtml(),
                 'tags'  => ['category_simple'],

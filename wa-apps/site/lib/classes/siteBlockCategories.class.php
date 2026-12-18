@@ -16,7 +16,7 @@ class siteBlockCategories {
     public function getBlockCategories() {
         $result = [
             [
-                'title' => _wd('site', 'Простой блок'),
+                'title' => _wd('site', 'Simple block'),
                 'tag'   => 'category_simple',
             ], [
                 'title' => _wd('site', 'Menu'),
@@ -104,7 +104,7 @@ class siteBlockCategories {
     public function getPageTemplatesCategories() {
         $result = [
             [
-                'title' => _wd('site', 'Простая страница'),
+                'title' => _wd('site', 'Simple page'),
                 'tag'   => 'category_simple',
             ], [
                 'title' => _wd('site', 'Mini-pages'),
