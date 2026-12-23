@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE theme PUBLIC "wa-app-theme" "http://www.webasyst.com/wa-content/xml/wa-app-theme.dtd">
-<theme id="default" system="0" vendor="webasyst" author="Webasyst" app="site" version="26.1.0">
-  <name locale="en_US">Webasyst 2026</name>
-  <name locale="ru_RU">Webasyst 2026</name>
+<theme id="default" system="0" vendor="webasyst" author="Webasyst" app="site" version="27.0.0">
+  <name locale="en_US">Webasyst 2027</name>
+  <name locale="ru_RU">Webasyst 2027</name>
   <description locale="en_US">Adaptive design theme for all base Webasyst apps</description>
   <description locale="ru_RU">Семейство адаптивных тем дизайна для всех базовых приложений Webasyst</description>
   <support locale="en_US">https://support.webasyst.com</support>
   <support locale="ru_RU">https://support.webasyst.ru</support>
   <files>
     <file path="index.html" custom="0">
-      <description locale="en_US">Core layout of Default 5.0 theme family</description>
-      <description locale="ru_RU">Основной макет тем дизайна семейства «Дефолт 5.0»</description>
+      <description locale="en_US">Core layout of Webasyst theme family</description>
+      <description locale="ru_RU">Основной макет тем дизайна семейства Webasyst</description>
     </file>
     <file path="default.css" custom="0">
-      <description locale="en_US">Core CSS of the Default 5.0 theme family</description>
-      <description locale="ru_RU">Основной файл CSS-стилей семейства тем дизайна «Дефолт 5.0»</description>
+      <description locale="en_US">Core CSS of the Webasyst theme family</description>
+      <description locale="ru_RU">Основной файл CSS-стилей семейства тем дизайна Webasyst</description>
     </file>
     <file path="default.js" custom="0">
         </file>
@@ -84,13 +84,13 @@
     </file>
   </files>
   <about locale="en_US">
-&lt;p&gt;&lt;b&gt;Default&lt;/b&gt; is a universal adaptive design theme family for all basic Webasyst apps: Site, Blog, Photos, Shop-Script, and others. The parent (main) theme of the family, which includes the basic set of CSS rules and the common layout template index.html, is the Default (i.e. this) theme for the Site application. All Default design themes used in other applications (e.g., Blog or Photos) link common CSS and index.html layout file from the main (i.e. this) theme.&lt;/p&gt;
-&lt;p&gt;Default design themes automatically link CSS depending on a visitor's device. Supported devices and platforms: iOS or Android based mobile devices, tablet computers such as iPad, common desktop computers and laptops.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Webasyst&lt;/b&gt; is a universal adaptive design theme family for all basic Webasyst apps: Site, Blog, Photos, Shop-Script, and others. The parent (main) theme of the family, which includes the basic set of CSS rules and the common layout template index.html, is the Webasyst (i.e. this) theme for the Site application. All Webasyst family design themes used in other applications (e.g., Blog or Photos) link common CSS and index.html layout file from the main (i.e. this) theme.&lt;/p&gt;
+&lt;p&gt;Webasyst design themes automatically link CSS depending on a visitor's device. Supported devices and platforms: iOS or Android based mobile devices, tablet computers such as iPad, common desktop computers and laptops.&lt;/p&gt;
 
     </about>
   <about locale="ru_RU">
-&lt;p&gt;&lt;b&gt;Дефолт&lt;/b&gt; — это универсальное семейство адаптивных тем дизайна для всех базовых приложений фреймворка Вебасист: Сайт, Блог, Фото, Shop-Script и других. Родительской (основной) темой семейства, включающей в себя базовый набор CSS-стилей и общий макет дизайна index.html, является тема Default для приложения «Сайт» (данная тема). Все темы дизайна Default для других приложений (Блог, Фото и других) используют базовый CSS и index.html из родительской (основной) темы.&lt;/p&gt;
-&lt;p&gt;Темы дизайна семейства Default оптимизированы для всех современных браузеров, планшетных компьютеров и мобильных устройств на основе iOS и Android. CSS-стили подключаются в зависимости от разрешения и типа устройства, которым пользуется посетитель сайта.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Webasyst&lt;/b&gt; — это универсальное семейство адаптивных тем дизайна для всех базовых приложений фреймворка Вебасист: Сайт, Блог, Фото, Shop-Script и других. Родительской (основной) темой семейства, включающей в себя базовый набор CSS-стилей и общий макет дизайна index.html, является тема Webasyst для приложения «Сайт» (данная тема). Все темы дизайна семейства Webasyst для других приложений (Блог, Фото и других) используют базовый CSS и index.html из родительской (основной) темы.&lt;/p&gt;
+&lt;p&gt;Темы дизайна семейства Webasyst оптимизированы для всех современных браузеров, планшетных компьютеров и мобильных устройств на основе iOS и Android. CSS-стили подключаются в зависимости от разрешения и типа устройства, которым пользуется посетитель сайта.&lt;/p&gt;
 
     </about>
   <settings>

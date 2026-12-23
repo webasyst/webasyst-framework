@@ -1637,7 +1637,11 @@ html.my .sidebar { display: none; }
 .wa-login-submit { color: var(--button-text-color, var(--white)); }
 
 .wa-login-form-wrapper .wa-field.wa-field-remember-me .wa-value label { display: flex; align-items: center; gap: .375rem; }
-
+.wa-forgotpassword-form-wrapper .wa-login-url a,
+.wa-signup-form .wa-login-url a,
+.wa-signup-form .wa-field-terms-accepted a,
+.wa-login-form-wrapper .wa-field-password a,
+.wa-login-form-wrapper .wa-signup-url a { text-decoration: underline; }
 /* Login captcha */
 .wa-captcha-field .wa-captcha-section .wa-captcha-code { display: flex; align-items: center; gap: .25rem; }
 .wa-captcha-field .wa-captcha-section .wa-captcha-code .wa-captcha-img { border-radius: var(--element-border-radius); margin: 0; }
