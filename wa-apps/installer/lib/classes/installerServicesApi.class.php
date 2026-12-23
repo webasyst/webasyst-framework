@@ -174,6 +174,11 @@ class installerServicesApi extends waWebasystIDApi
         return $this->billingCall('balance/credit-url', $params);
     }
 
+    public function getJournalUrl($journal)
+    {
+        return $this->billingCall('journal-url', ['journal' => $journal]);
+    }
+
     public function getIpWhiteList()
     {
         return $this->billingCall('ip-white-list');
@@ -405,11 +410,6 @@ class installerServicesApi extends waWebasystIDApi
             self::$user_token = $token_params['access_token'];
         }
         return self::$user_token;
-    }
-
-    public function getApiUrl($method)
-    {
-        return $this->provider->getApiUrl($method);
     }
 
     private function getToken($use_system_token, $force_refresh = false)

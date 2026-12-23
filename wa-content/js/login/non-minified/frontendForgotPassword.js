@@ -21,6 +21,7 @@ var WaFrontendForgotPassword = ( function($) {
         that.env = 'frontend';
         that.format_phone = !!options.format_phone;
         that.is_email_channel_available = !!options.is_email_channel_available;
+        that.country_code = options.country_code;
     };
 
     Self.prototype.init = function (options) {
@@ -172,7 +173,8 @@ var WaFrontendForgotPassword = ( function($) {
 
     Self.prototype.initPhoneMask = function () {
         this.$wrapper.find('input[name="login"]').waPhoneMask({
-            allow_email: this.is_email_channel_available
+            allow_email: this.is_email_channel_available,
+            country_code: this.country_code
         });
     };
 

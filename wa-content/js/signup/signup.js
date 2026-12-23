@@ -40,6 +40,7 @@ var WaSignup = ( function($) {
         that.contact_type = options.contact_type || '';
 
         that.format_phone = !!options.format_phone;
+        that.country_code = options.country_code;
 
         // INIT
         that.init();
@@ -921,7 +922,7 @@ var WaSignup = ( function($) {
     };
 
     WaSignup.prototype.initPhoneMask = function () {
-        this.$wrapper.find('input[name="data[phone]"]').waPhoneMask();
+        this.$wrapper.find('input[name="data[phone]"]').waPhoneMask({ country_code: this.country_code });
     };
 
     return WaSignup;

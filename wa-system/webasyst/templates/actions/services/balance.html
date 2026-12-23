@@ -78,11 +78,9 @@
     <div class="custom-my-4">
         <a href="javascript:void(0)" class="button small custom-mt-8 green" id="js-connect-button"{if empty($is_show_connect)} style="display:none;"{/if}>{if ifset($service, null) === waServicesApi::EMAIL_MESSAGE_SERVICE}[s`Enable Webasyst Email`]{else}[s`Enable services for free`]{/if}</a>
         <a href="javascript:void(0)" class="button small custom-mt-8 green" id="js-balance-button"{if !empty($is_show_connect)} style="display:none;"{/if}>[s`Add credit`]</a>
+        <a href="{$wa_backend_url}webasyst/?module=services&action=journalUrl&journal=email-transactional" target="_blank" class="button small custom-mt-8 light-gray outlined">[s`Sending log`] <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i> <span class="hint">[s`Transactional emails`]</span></a>
+        <a href="{$wa_backend_url}webasyst/?module=services&action=journalUrl&journal=email-campaigns" target="_blank" class="button small custom-mt-8 light-gray outlined">[s`Sending log`] <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i> <span class="hint">[s`Bulk email campaigns`]</span></a>
         <a href="[s`https://www.webasyst.com/pricing/#services`]" target="_blank" class="button small custom-mt-8 nobutton text-gray">[s`Pricing`] <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i></a>
-        {if !empty($waid_services_client_id)}
-            <a href="{$wa_central_url}{$waid_services_client_id|escape:'url'}/email-transactional/" target="_blank" class="button small custom-mt-8 nobutton text-gray">[s`Transactional emails`] <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i></a>
-            <a href="{$wa_central_url}{$waid_services_client_id|escape:'url'}/email-campaigns/" target="_blank" class="button small custom-mt-8 nobutton text-gray">[s`Bulk email campaigns`] <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i></a>
-        {/if}
     </div>
 
     <p class="gray small custom-mb-0 js-wasender-alert-description"{if empty($is_show_connect)} style="display: none;"{/if}>

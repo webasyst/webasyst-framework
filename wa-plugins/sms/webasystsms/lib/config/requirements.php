@@ -1,7 +1,7 @@
 <?php
 return array(
     'app.installer' => array(
-        'version' => '>=3.5.0',
+        'version' => '>=4.5.2',
         'strict'  => true
     ),
 );

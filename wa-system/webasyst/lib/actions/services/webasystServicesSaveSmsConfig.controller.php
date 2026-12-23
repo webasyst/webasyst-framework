@@ -24,7 +24,7 @@ class webasystServicesSaveSmsConfigController extends webasystSettingsJsonContro
 
         if (ifset($result, 'status', null) != 200) {
             $this->errors = [
-                'countries' => ifset($result, 'response', 'error_description', _ws('Unable to save the list of countries.')),
+                'countries' => ifset($result, 'response', 'error_description', _ws('Unable to save the country list.')),
             ];
             return;
         }

@@ -30,30 +30,39 @@ class webasystsmsSMS extends waSMSAdapter
             $wa_service_api = new waServicesApi();
             $waid_is_connected = $wa_service_api->isConnected();
             if ($wa_service_api->isBrokenConnection()) {
-                return '<p class="state-caution-hint"><i class="fas fa-exclamation-circle"></i> '.
+                return '<p class="state-caution-hint"><i class="fas fa-exclamation-circle"></i> ' .
                     _ws('Connection to Webasyst ID server is broken. Please re-connect your account to continue using Webasyst SMS service.') . ' ' .
                     sprintf_wp(
-                        'To do so, open the <a href="%s">Webasyst ID settings</a>, disable sign-in with Webasyst ID and enable it again.',
-                        wa()->getConfig()->getBackendUrl(true) . 'webasyst/settings/waid/'
+                        'To do so, open the <a %s>Webasyst ID settings</a>, disable the sign-in with Webasyst ID and enable it again.',
+                        sprintf(
+                            'href="%s"',
+                            wa()->getConfig()->getBackendUrl(true) . 'webasyst/settings/waid/'
+                        )
                     ) . '</p>';
             }
         } catch (Throwable $e) {
             $waid_is_connected = false;
         }
         if (!$waid_is_connected) {
-            return '<p class="small">'.
-            sprintf_wp(
-                '<a href="%s">Connect to Webasyst ID</a> to use the Webasyst SMS.',
-                wa()->getConfig()->getBackendUrl(true) . 'webasyst/settings/waid/'
-            ) . '</p>';
+            return '<p class="small">' .
+                sprintf_wp(
+                    '<a %s>Connect to Webasyst ID</a> to use the Webasyst SMS.',
+                    sprintf(
+                        'href="%s"',
+                        wa()->getConfig()->getBackendUrl(true) . 'webasyst/settings/waid/'
+                    )
+                ) . '</p>';
         }
         $res = $wa_service_api->getBalance(waServicesApi::SMS_SERVICE);
         if ($res['status'] != 200) {
             return '<p class="state-caution-hint"><i class="fas fa-exclamation-circle"></i> '.
             _ws('Something went wrong... Connection to Webasyst ID server may be broken. Perhaps you need to re-connect your account to use the Webasyst SMS service.') . ' ' .
             sprintf_wp(
-                'To do so, open the <a href="%s">Webasyst ID settings</a>, disable sign-in with Webasyst ID and enable it again.',
-                wa()->getConfig()->getBackendUrl(true) . 'webasyst/settings/waid/'
+                'To do so, open the <a %s>Webasyst ID settings</a>, disable the sign-in with Webasyst ID and enable it again.',
+                sprintf(
+                    'href="%s"',
+                    wa()->getConfig()->getBackendUrl(true) . 'webasyst/settings/waid/'
+                )
             ) . '</p>';
         }
 
@@ -75,6 +84,46 @@ class webasystsmsSMS extends waSMSAdapter
         $is_allowed_ip = ifset($res, 'response', 'is_allowed_ip', true);
         $current_ip = ifset($res, 'response', 'your_ip', '');
 
+        $waid_balance_show_sms_notice = empty($this->options) && wa()->getConfig()->getConfigFile('sms');
+        $sms_config_available = false;
+        $sms_config_countries = [];
+        $sms_config_selected = [];
+        $sms_config_selected_names = [];
+        $sms_config_can_edit = wa()->getUser()->isAdmin();
+
+        if (!$waid_balance_show_sms_notice && method_exists($wa_service_api, 'getSmsConfig')) {
+            try {
+                $sms_config_res = $wa_service_api->getSmsConfig();
+                if (ifset($sms_config_res, 'status', null) == 200) {
+                    $sms_config_available = true;
+                    $sms_config_countries = (array) ifset($sms_config_res, 'response', 'countries', []);
+                }
+            } catch (Throwable $e) {
+                // SMSCONFIG service is not available yet; do not show the countries block
+            }
+        }
+
+        $countries = [];
+        if ($sms_config_available) {
+            foreach ((new waCountryModel())->all() as $country) {
+                if (!empty($country['iso2letter'])) {
+                    $countries[strtolower($country['iso2letter'])] = $country['name'];
+                }
+            }
+            asort($countries);
+
+            $sms_config_selected = array_fill_keys(
+                array_map('strtolower', array_filter($sms_config_countries, 'is_string')),
+                true
+            );
+
+            foreach (array_keys($sms_config_selected) as $code) {
+                if (isset($countries[$code])) {
+                    $sms_config_selected_names[$code] = $countries[$code];
+                }
+            }
+        }
+
         $view = wa()->getView();
         $view->assign([
             'wa_balance'        => ifset($balance, '—'),
@@ -88,9 +137,23 @@ class webasystsmsSMS extends waSMSAdapter
                                     + ifset($remaining_free_calls, 'total', 0) // min(array_values($remaining_free_calls) ?: [0])
                                     + ifset($remaining_pack, 0),
             'service'           => waServicesApi::SMS_SERVICE,
-            'waid_balance_show_sms_notice' => empty($this->options) && wa()->getConfig()->getConfigFile('sms'),
+            'waid_balance_show_sms_notice' => $waid_balance_show_sms_notice,
+            'wa_sms_config_available' => $sms_config_available,
+            'wa_sms_config_can_edit' => $sms_config_can_edit,
+            'wa_sms_config_countries' => $countries,
+            'wa_sms_config_selected' => $sms_config_selected,
+            'wa_sms_config_selected_names' => $sms_config_selected_names,
+            'wa_sms_config_locales' => [
+                'placeholder' => _ws('All countries'),
+                'searchPlaceholder' => _ws('Search'),
+                'loading' => _ws('Loading...'),
+                'empty' => _ws('No results'),
+                'error' => _ws('Unable to load list'),
+                'remove' => _ws('Remove'),
+            ],
         ]);
-         $template_path = wa()->getConfig()->getAppsPath('webasyst').'/templates/actions/services/balance.html';
+        // $template_path = wa()->getConfig()->getAppsPath('webasyst').'/templates/actions/services/balance.html';
+        $template_path = wa()->getConfig()->getPath('plugins').'/sms/webasystsms/templates/balance.html';
         return $view->fetch($template_path);
     }
 

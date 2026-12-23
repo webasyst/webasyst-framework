@@ -194,7 +194,8 @@
                     is_need_confirm: {$is_need_confirm|default:false|json_encode},
                     oauth_adapter_sizes: {$oauth_adapter_sizes|default:[]|json_encode},
                     format_phone: {$format_phone|default:false|json_encode},
-                    is_email_channel_available: {$is_email_channel_available|default:false|json_encode}
+                    is_email_channel_available: {$is_email_channel_available|default:false|json_encode},
+                    country_code: {$wa->locale()|substr:3:2|json_encode}
                 });
             }
 

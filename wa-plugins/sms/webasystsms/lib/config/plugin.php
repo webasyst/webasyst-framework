@@ -5,7 +5,7 @@ return array(
     'description' => /*_wp*/('SMS sending via Webasyst SMS'),
     'icon'        => 'img/webasystsms.png',
     'vendor'      => 'webasyst',
-    'version'     => '1.0.4',
+    'version'     => '1.1.0',
     'no_settings' => true,
     'no_settings_controls_mode' => 'controls',
 );

@@ -14,7 +14,11 @@
                     <span>{sprintf_wp('Remaining Webasyst AI tokens: %s', '<strong>'|cat:$remaining_count|cat:'</strong>')}</span>
                     <div>
                         <a href="javascript:void(0)" class="button small green" id="js-ai-balance-button">[s`Add credit`]</a>
-                        <a href="[`https://www.webasyst.com/ai/`]" target="_blank" class="button nobutton custom-mr-auto small">
+                        <a href="{$wa_backend_url}webasyst/?module=services&action=journalUrl&journal=ai" target="_blank" class="button light-gray outlined small">
+                            <span>[s`Log`]</span>
+                            <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i>
+                        </a>
+                        <a href="[`https://www.webasyst.com/ai/`]" target="_blank" class="button nobutton custom-mr-auto gray small">
                             <span>[s`How AI works`]</span>
                             <i class="fas fa-external-link-alt fa-xs opacity-30 custom-ml-2"></i>
                         </a>

@@ -1251,7 +1251,9 @@ XML;
                 if (!isset($old_settings[$var])) {
                     $this->info['settings'][$var] = $s;
                     $this->settings[$var]['value'] = ifset($s['value'], '');
-                    $this->changed['settings'][$var] = true;
+                    if ($s['control_type'] !== 'blocks') {
+                        $this->changed['settings'][$var] = true;
+                    }
                 } else {
                     $old_s = $old_settings[$var];
                     // Ignore group_divider and paragraph
@@ -1265,6 +1267,8 @@ XML;
                                 $this->settings[$var]['value'] = $old_norm;
                                 $this->changed['settings'][$var] = true;
                             }
+                        } elseif ($s['control_type'] === 'blocks' || ifset($old_s['control_type']) === 'blocks') {
+                            $this->info['settings'][$var] = $s;
                         } elseif (ifset($old_s, 'value', '') != ifset($s, 'value', '')) {
                             $s['value'] = $old_s['value'];
                             $this->info['settings'][$var] = $s;

@@ -190,7 +190,8 @@
                         is_need_confirm: {$is_need_confirm|json_encode},
                         need_redirects: {$need_redirects|default:''|json_encode},
                         contact_type: {$contact_type|default:''|json_encode},
-                        format_phone: {$format_phone|default:false|json_encode}
+                        format_phone: {$format_phone|default:false|json_encode},
+                        country_code: {$wa->locale()|substr:3:2|json_encode}
                     });
                 }
             })(jQuery);

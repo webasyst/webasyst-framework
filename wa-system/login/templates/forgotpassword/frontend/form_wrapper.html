@@ -185,7 +185,8 @@
                     is_json_mode: {$is_json_mode|default:false|json_encode},
                     need_redirects: {$need_redirects|default:false|json_encode},
                     format_phone: {$format_phone|default:false|json_encode},
-                    is_email_channel_available: {$is_email_channel_available|default:false|json_encode}
+                    is_email_channel_available: {$is_email_channel_available|default:false|json_encode},
+                    country_code: {$wa->locale()|substr:3:2|json_encode}
                 });
             }
 

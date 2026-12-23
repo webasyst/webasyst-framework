@@ -3,7 +3,7 @@ const DEFAULT_MASKS = [
     ['850191', '+000-000-***-*****'],
     ['396698', '+00-0-000-******'],
 
-    ['85620', '+00 (00**) ***-****'],
+    ['85620', '+000 (00**) ***-****'],
     ['21821', '+000-00-***-*****'],
     ['67077', '+000-00*-******'],
     ['67078', '+000-00*-******'],
@@ -22,6 +22,8 @@ const DEFAULT_MASKS = [
     ['1784', '+0 (000) ***-*****'],
     ['1284', '+0 (000) ***-*****'],
     ['1340', '+0 (000) ***-*****'],
+    ['1664', '+0 (000) ***-*****'],
+    ['1649', '+0 (000) ***-*****'],
 
     ['849', '0 (00*) ***-**-**'],
     ['852', '+000 **** ****'],
@@ -32,11 +34,10 @@ const DEFAULT_MASKS = [
     ['855', '+000-**-***-****'],
     ['686', '+000-**-****'],
     ['269', '+000-**-******'],
-    ['850', '+000-****-**************'],
-    ['965', '+00-****-*****'],
+    ['850', '+000-****-********'],
+    ['965', '+000-****-*****'],
     ['856', '+000-**-***-****'],
     ['961', '+000-**-***-****'],
-    ['000', '+000 (***) ***-*****'],
     ['231', '+000-**-***-****'],
     ['266', '+000-*-***-*****'],
     ['370', '+000 (***) **-****'],
@@ -55,7 +56,6 @@ const DEFAULT_MASKS = [
     ['853', '+000-****-*****'],
     ['596', '+000 (***) **-**-***'],
     ['222', '+000-**-**-*****'],
-    ['664', '+0 (000) ***-*****'],
     ['356', '+000-****-*****'],
     ['230', '+000-***-*****'],
     ['960', '+000-***-*****'],
@@ -98,10 +98,9 @@ const DEFAULT_MASKS = [
     ['503', '+000-**-**-*****'],
     ['963', '+000-**-****-****'],
     ['268', '+000-**-**-*****'],
-    ['649', '+0 (000) ***-*****'],
     ['235', '+000-**-**-**-***'],
     ['228', '+000-**-***-****'],
-    ['992', '+00-**-***-*****'],
+    ['992', '+000-**-***-*****'],
     ['690', '+000-*****'],
     ['670', '+000-***-*****'],
     ['993', '+000-*-***-*****'],
@@ -112,7 +111,7 @@ const DEFAULT_MASKS = [
     ['256', '+000 (***) ***-****'],
     ['598', '+000-*-***-**-***'],
     ['998', '+000-**-***-*****'],
-    ['678', '+678-00-000000'],
+    ['678', '+000-00-000000'],
     ['681', '+000-**-*****'],
     ['685', '+000-**-*****'],
     ['967', '+000-***-***-****'],
@@ -150,6 +149,10 @@ const DEFAULT_MASKS = [
     ['1', '+0 (***) ***-*****'],
 ];
 
+const COUNTRY_MASK_RULES = {
+    ru: { code: '7', startsWith: '9', length: 10, inputCode: '8', outputCode: '7' },
+};
+
 const getDefaultMasks = () => DEFAULT_MASKS.map(([startsWith, mask]) => ({ startsWith, mask }));
 
 const normalizeCustomMasks = (masks) => {
@@ -175,7 +178,7 @@ const formatPhone = (masks, value = '') => {
         return fallbackValue();
     }
 
-    const mask = matchedConfigs[0].mask;
+    const { mask } = matchedConfigs[0];
     let result = '';
     let digitIndex = 0;
 
@@ -219,13 +222,18 @@ const instances = new WeakMap();
 
 const waPhoneMask = ({
     input = null,
+    masks = null,
     allow_email = false,
-    masks = null
+    country_code = ''
 } = {}) => {
     if (!input) return;
     if (instances.has(input)) instances.get(input).destroy();
 
     const allMasks = getDefaultMasks();
+    const countryKey = String(country_code || '').toLowerCase();
+    const rule = Object.prototype.hasOwnProperty.call(COUNTRY_MASK_RULES, countryKey)
+        ? COUNTRY_MASK_RULES[countryKey]
+        : undefined;
 
     normalizeCustomMasks(masks).forEach(customMask => {
         const i = allMasks.findIndex(m => m.startsWith === customMask.startsWith);
@@ -237,12 +245,6 @@ const waPhoneMask = ({
     });
 
     allMasks.sort((a, b) => b.startsWith.length - a.startsWith.length);
-    const format = (value) => formatPhone(allMasks, value);
-
-    let wasPlusPressedFirst = false;
-    let isEmailLike = false;
-    let previousValueWasEmailLike = false;
-    let previousValue = input.value || '';
 
     let emailLikeRegex;
     try {
@@ -250,6 +252,90 @@ const waPhoneMask = ({
     } catch {
         emailLikeRegex = /[a-zA-Zа-яА-ЯёЁ@._]/;
     }
+
+    let wasPlusPressedFirst = false;
+    let isEmailLike = false;
+    let previousValueWasEmailLike = false;
+    let previousValue = input.value || '';
+
+    let wasRuleApplied = false;
+    let wasPrefixTransformed = false;
+    let wasCodeDeleted = false;
+    let lastCodeDelta = 0;
+
+    const resetFlags = (plusPressed = false) => {
+        wasPlusPressedFirst = plusPressed;
+        wasRuleApplied = false;
+        wasPrefixTransformed = false;
+    };
+
+    const applyCountryRule = (value, digits) => {
+        if (wasRuleApplied && digits.startsWith(rule.code)) {
+            const userDigits = digits.slice(rule.code.length);
+            if (userDigits.length > rule.length) {
+                wasRuleApplied = false;
+                lastCodeDelta += -rule.code.length;
+                return userDigits;
+            }
+            return value;
+        }
+
+        if (
+            !wasRuleApplied &&
+            !wasPlusPressedFirst &&
+            value.trim()[0] !== '+' &&
+            digits.length <= rule.length &&
+            digits.slice(0, rule.startsWith.length) === rule.startsWith
+        ) {
+            wasRuleApplied = true;
+            lastCodeDelta += rule.code.length;
+            return `${rule.code}${digits}`;
+        }
+        return value;
+    };
+
+    const transformPhonePrefix = (value, digits) => {
+        if (
+            !wasPrefixTransformed &&
+            !wasPlusPressedFirst &&
+            value.trim()[0] !== '+' &&
+            rule.inputCode &&
+            rule.outputCode &&
+            digits.startsWith(rule.inputCode)
+        ) {
+            wasPrefixTransformed = true;
+            lastCodeDelta += rule.outputCode.length - rule.inputCode.length;
+            return `${rule.outputCode}${digits.slice(rule.inputCode.length)}`;
+        }
+        return value;
+    };
+
+    const format = (value) => {
+        if (rule) {
+            lastCodeDelta = 0;
+            if (!wasCodeDeleted) {
+                let digits = value.replace(/\D/g, '');
+                const transformed = transformPhonePrefix(value, digits);
+                if (transformed !== value) {
+                    value = transformed;
+                    digits = transformed;
+                }
+                value = applyCountryRule(value, digits);
+            }
+            wasCodeDeleted = false;
+        }
+        const formatted = formatPhone(allMasks, value);
+        if (rule && (wasRuleApplied || wasPrefixTransformed)) {
+            const formattedDigits = formatted.replace(/\D/g, '');
+            if (wasRuleApplied && !formattedDigits.startsWith(rule.code)) {
+                wasRuleApplied = false;
+            }
+            if (wasPrefixTransformed && rule.outputCode && !formattedDigits.startsWith(rule.outputCode)) {
+                wasPrefixTransformed = false;
+            }
+        }
+        return formatted;
+    };
 
     // apply initial formating
     if (!allow_email && previousValue) {
@@ -262,47 +348,54 @@ const waPhoneMask = ({
 
         isEmailLike = allow_email && !!currentValue && emailLikeRegex.test(currentValue);
 
-        if (!previousValueWasEmailLike && isEmailLike) {
-            if (previousValue) {
-                const inserted = e.data || '';
-                const insertStart = Math.max(0, input.selectionStart - inserted.length);
-
-                const cleanBefore = stripMaskFormatting(currentValue.slice(0, insertStart));
-                const cleanAfter = stripMaskFormatting(currentValue.slice(input.selectionStart));
-                const leadingPlus = wasPlusPressedFirst ? '+' : '';
-
-                const valueBeforeCursor = `${insertStart > 0 ? leadingPlus : ''}${cleanBefore}${inserted}`;
-                const valueAfterCursor = `${insertStart <= 0 ? leadingPlus : ''}${cleanAfter}`;
-
-                input.value = valueBeforeCursor + valueAfterCursor;
-                input.setSelectionRange(valueBeforeCursor.length, valueBeforeCursor.length);
+        if (isEmailLike && !previousValueWasEmailLike && previousValue) {
+            const inserted = e.data || '';
+            const selectionStart = input.selectionStart;
+            const insertStart = Math.max(0, selectionStart - inserted.length);
+            const leadingPlus = wasPlusPressedFirst ? '+' : '';
+            let cleanBefore = stripMaskFormatting(currentValue.slice(0, insertStart));
+            let cleanAfter = stripMaskFormatting(currentValue.slice(selectionStart));
+            if (wasRuleApplied || wasPrefixTransformed) {
+                const prefixCode = wasRuleApplied ? rule.code : rule.outputCode;
+                const replacement = wasRuleApplied ? '' : rule.inputCode;
+                const codeRegex = new RegExp(`^${prefixCode}`);
+                if (codeRegex.test(cleanBefore)) {
+                    cleanBefore = cleanBefore.replace(codeRegex, replacement);
+                } else if (insertStart <= prefixCode.length + 1) {
+                    cleanAfter = cleanAfter.replace(codeRegex, replacement);
+                }
             }
+
+            const valueBeforeCursor = `${insertStart > 0 ? leadingPlus : ''}${cleanBefore}${inserted}`;
+            const valueAfterCursor = `${insertStart <= 0 ? leadingPlus : ''}${cleanAfter}`;
+
+            input.value = valueBeforeCursor + valueAfterCursor;
+            input.setSelectionRange(valueBeforeCursor.length, valueBeforeCursor.length);
         }
 
         previousValueWasEmailLike = isEmailLike;
         previousValue = input.value;
 
-        if (input.value === '+') {
-            wasPlusPressedFirst = true;
+        if (isEmailLike || !currentValue) {
+            resetFlags();
             return;
         }
-        if (!input.value) {
-            wasPlusPressedFirst = false;
+        if (currentValue === '+') {
+            resetFlags(true);
             return;
         }
-        if (isEmailLike) {
-            return;
+        if (!currentValue.startsWith('+')) {
+            resetFlags();
         }
 
         const selectionStart = input.selectionStart;
         const isAtEnd = selectionStart === currentValue.length;
 
-        const digitsBeforeCursor = currentValue.slice(0, selectionStart).replace(/\D/g, '').length;
-
         input.value = format(currentValue);
         previousValue = input.value;
 
         if (!isAtEnd) {
+            const digitsBeforeCursor = Math.max(0, currentValue.slice(0, selectionStart).replace(/\D/g, '').length + lastCodeDelta);
             const newCursorPos = getCursorPosByDigits(input.value, digitsBeforeCursor);
             input.setSelectionRange(newCursorPos, newCursorPos);
         }
@@ -311,32 +404,43 @@ const waPhoneMask = ({
     const onKeyDown = (e) => {
         const input = e.target;
         if (!isEmailLike && e.key === 'Backspace' && input.selectionStart === input.selectionEnd) {
+            if (input.selectionStart === 0) return;
             const val = input.value;
             const idx = input.selectionStart - 1;
-
+            const digitsBefore = val.slice(0, idx).replace(/\D/g, '');
+            const digitsAfter = val.slice(idx + 1).replace(/\D/g, '');
             // if remove not digit then format again
-            if (idx >= 0 && /\D/.test(val[idx])) {
+            if (/\D/.test(val[idx])) {
                 e.preventDefault();
-                const digitsBefore = val.slice(0, idx).replace(/\D/g, '');
-                if (!digitsBefore.length) {
+                if ((wasRuleApplied || wasPrefixTransformed) && (wasRuleApplied ? rule.code : rule.outputCode) === digitsBefore) {
+                    wasCodeDeleted = true;
+                }
+                if (!digitsBefore && !digitsAfter) {
                     input.value = '';
-                    wasPlusPressedFirst = false;
                     previousValue = '';
+                    resetFlags();
                     return;
                 }
 
                 const newDigitsCount = digitsBefore.length - 1;
-                const remainingDigits = digitsBefore.slice(0, newDigitsCount) + val.slice(idx + 1).replace(/\D/g, '');
-
+                const remainingDigits = digitsBefore.slice(0, newDigitsCount) + digitsAfter;
                 input.value = format(remainingDigits);
                 previousValue = input.value;
 
                 if (!input.value) {
-                    wasPlusPressedFirst = false;
+                    resetFlags();
                 }
 
                 const newPos = getCursorPosByDigits(input.value, newDigitsCount);
                 input.setSelectionRange(newPos, newPos);
+            } else if (
+                (wasRuleApplied && val && !digitsAfter && digitsBefore === rule.code) ||
+                (!wasPlusPressedFirst && val.startsWith('+') && !digitsBefore && !digitsAfter)
+            ) {
+                e.preventDefault();
+                input.value = '';
+                previousValue = '';
+                resetFlags();
             }
         }
     };

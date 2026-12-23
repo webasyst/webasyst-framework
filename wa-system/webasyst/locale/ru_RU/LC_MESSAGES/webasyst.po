@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Webasyst\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-14 11:03+0300\n"
+"PO-Revision-Date: 2026-12-23 15:02+0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ru_RU\n"
@@ -12,8 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=((((n%10)==1)&&((n%100)!=11))?(0):(((((n%10)>=2)&&((n%10)<=4))&&(((n%100)<10)||((n%100)>=20)))?(1):2));\n"
 "X-Poedit-SourceCharset: utf-8\n"
 "X-Poedit-Basepath: .\n"
-"X-Generator: Poedit 3.10\n"
-"X-Generator: Poedit 3.10\n"
+"X-Generator: Poedit 3.4.2\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPath-1: .\n"
 
@@ -8097,7 +8096,7 @@ msgid "Usage settings"
 msgstr "Где используется"
 
 msgid "Show the authorization widget on all site pages"
-msgstr "Показывать виджет авторизации на всех страница сайта"
+msgstr "Показывать виджет авторизации на всех страницах сайта"
 
 msgid "The value must be filled in and must not contain the * character."
 msgstr "Значение параметра должно быть заполнено и не должно содержать символ *."
@@ -8114,7 +8113,7 @@ msgstr "Состояние платежа изменилось — обнови�
 msgid "Payment method Webasyst Pay is not set up."
 msgstr "Способ оплаты Webasyst Pay не настроен."
 
-msgid "Unable to save the list of countries."
+msgid "Unable to save the country list."
 msgstr "Не удалось сохранить список стран."
 
 msgid "https://www.webasyst.com/my/services/"
@@ -8131,3 +8130,30 @@ msgstr "Здесь пока нет блоков."
 
 msgid "Add block"
 msgstr "Добавить блок"
+
+msgid "Restrict SMS sending by country"
+msgstr "Ограничить отправку SMS по странам"
+
+msgid "Select the countries to which SMS messages are eligible to be sent from your Webasyst. Any attempt to send an SMS to a phone number from an unselected country will be skipped. The setting helps you protect your SMS expenses from bots."
+msgstr "Выберите страны, в которые ваш Webasyst может отправлять SMS‑сообщения. Любые попытки отправить сообщения в страны, которые не выбраны в списке ниже, будут проигнорированы. Настройка помогает защитить ваши расходы на SMS от ботов."
+
+msgid "All countries"
+msgstr "Все страны"
+
+msgid "Sending log"
+msgstr "Журнал отправок"
+
+msgid "Sort"
+msgstr "Сортировать"
+
+msgid "Unknown block"
+msgstr "Неизвестный блок"
+
+msgid "Clear list"
+msgstr "Очистить список"
+
+msgid "No results"
+msgstr "Ничего не найдено"
+
+msgid "Unable to load list"
+msgstr "Не удалось загрузить список"
